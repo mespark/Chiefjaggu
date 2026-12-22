@@ -1,0 +1,19 @@
+import { IBM_Plex_Sans, Bricolage_Grotesque, Instrument_Serif } from "next/font/google";
+import "./globals.css";
+
+const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--body" });
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--display" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--serif" });
+
+export const metadata = {
+  title: "Spitejom: was this photo or video made by AI?",
+  description: "Upload a photo or video. Spitejom reads its hidden data and pixels and explains in plain words whether it looks AI-generated. Files stay on your device.",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body className={`${body.variable} ${display.variable} ${serif.variable}`}>{children}</body>
+    </html>
+  );
+}
