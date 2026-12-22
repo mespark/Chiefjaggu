@@ -24,9 +24,20 @@ It cannot prove a file is real: metadata can be stripped or forged.
 ## AI model check
 - Model: [buildborderless/CommunityForensics-DeepfakeDet-ViT](https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT)
   (ViT-Small, 384px, single logit, sigmoid = P(AI-generated)), **MIT license**, int8 ONNX ~23 MB.
-- Runs entirely in the browser via onnxruntime-web (WebGPU when available, WASM otherwise).
-  The model file downloads once from Hugging Face on the first check, is kept in Cache Storage,
+- Runs entirely in the browser via onnxruntime-web (WASM; the int8 ops are CPU-oriented).
+  The model file downloads once on the first check from Hugging Face, is kept in Cache Storage,
   and the photo/video being checked never leaves the device. For videos it scores one sampled frame.
+- Browser-compatibility note: the stock Hugging Face int8 file does not run in onnxruntime-web
+  1.20.1 (its ConvInteger patch-embedding node has no WASM implementation, so the model silently
+  never ran). On first download the app rewrites that one conv in-browser as
+  DequantizeLinear -> Conv (`lib/onnxPatch.js`, a minimal protobuf splicer; same int8 weights,
+  patched output byte-identical to our verified offline copy, scores identical) and caches the
+  patched bytes. Runtime patching is used because the 23 MB binary cannot be committed through
+  our GitHub connector (>16 MB limit). The q4 variant was tested and rejected (accuracy collapses).
+- Screenshots: black bars / app UI are detected and cropped away, and the model scores up to
+  four framings (full file, content band, two end tiles), taking the max with a lone-tile
+  guard, because the model is very crop-sensitive and a centre crop of a screenshot can be
+  mostly bars.
 - It is ONE signal fused with the metadata/pixel checks, weighted asymmetrically: a high model
   score counts a lot, a low score counts very little.
 - Measured by us on 118 labelled images (2026-12-22): **92% of fully AI-generated images detected,
