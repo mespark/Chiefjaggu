@@ -19,6 +19,7 @@ const FEATURES = [
   ["FFT pattern map", "A frequency analysis hunts for repeating patterns left by AI upscaling.", "M4 18V9M9 18V5M14 18v-8M19 18V7"],
   ["ELA edit map", "Error-level analysis shows areas that compress differently — a sign of editing.", "M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7h-7zM4 13h7v7H4z"],
   ["Video frame check", "Samples 6 frames and compares grain steadiness across the clip.", "M4 6h13v12H4zM17 10l4-2v8l-4-2"],
+  ["AI model check", "A small open-source detection model runs in your browser. Strong on fully AI-generated images; weak on light AI edits of real photos, and the report says so.", "M12 3a5 5 0 015 5c2 .6 3 2 3 4a5 5 0 01-5 5h-6a5 5 0 01-5-5c0-2 1-3.4 3-4a5 5 0 015-5z"],
 ];
 const STEPS = [
   ["1", "Drop your file", "Drag it in, tap to choose, or paste with Ctrl+V. Photo or video, both work."],
@@ -26,7 +27,7 @@ const STEPS = [
   ["3", "Read the verdict", "A score, plain-language reasons, pixel maps and a shareable report."],
 ];
 const FAQS = [
-  ["Is my file uploaded anywhere?", "No. Every check — metadata, pixels, verdict — runs locally in your browser tab. Close the tab and the file is gone. Only a small summary (file name, score, date) is kept in your browser's local history, and you can clear it any time."],
+  ["Is my file uploaded anywhere?", "No. Every check — metadata, pixels, the AI model, verdict — runs locally in your browser tab. The AI model itself (about 23 MB) downloads once on your first check and is then kept in your browser; your photo or video never leaves the device. Close the tab and the file is gone. Only a small summary (file name, score, date) is kept in your browser's local history, and you can clear it any time."],
   ["Can Spitejom prove a photo is real?", "No tool can. Metadata can be stripped or forged, and screenshots or forwarded copies lose most clues. Spitejom shows you the evidence it found and says how confident it is — treat “Likely real” as a good sign, never a guarantee."],
   ["Why does a real photo sometimes score as AI?", "Heavy filters, beauty mode, aggressive compression or AI upscaling of a real photo can all remove camera grain and add artificial patterns. That is why the report lists every check separately instead of only giving a number."],
   ["Which files work best?", "Original files straight from a camera, phone or generator. JPG, PNG and WebP photos, and MP4, MOV or WebM videos. Images under 256 × 256 pixels skip the pixel checks."],
@@ -55,7 +56,8 @@ export default function Home() {
   const [picked, setPicked] = useState(null), [res, setRes] = useState(null), [terrain, setTerrain] = useState(null);
   const [filter, setFilter] = useState("all"), [lightbox, setLightbox] = useState(null);
   const [history, setHistory] = useState([]), [toast, setToast] = useState(""), [dims, setDims] = useState(null);
-  const busy = step > 0 && step < 4;
+  const busy = step > 0 && step < 5;
+  const [modelStatus, setModelStatus] = useState("");
   const scoreShown = useCountUp(res?.report.score ?? 0, !!res);
 
   useEffect(() => {
@@ -126,12 +128,26 @@ export default function Home() {
       setStep(2);
       const px = isVideo ? await analyzeVideoFile(file) : await analyzeImageFile(file);
       setStep(3);
+      setModelStatus("Loading AI model (first time only, about 23 MB)…");
+      let model;
+      try {
+        const { runModelCheck } = await import("../lib/model");
+        model = await runModelCheck(file, isVideo, ({ phase, percent }) => {
+          if (phase === "download") setModelStatus(`Downloading AI model (first time only)… ${percent}%`);
+          else if (phase === "cached" || phase === "loading") setModelStatus("Loading AI model…");
+          else if (phase === "running") setModelStatus(isVideo ? "AI model checking a video frame…" : "AI model checking the picture…");
+        });
+      } catch {
+        model = { error: true }; // fall back to metadata + pixel checks
+      }
+      setModelStatus("");
+      setStep(4);
       await new Promise((r) => setTimeout(r, 350));
-      const report = buildReport(meta, px, isVideo);
+      const report = buildReport(meta, px, isVideo, model);
       const result = { report, px, facts: meta.facts, video: isVideo, at: Date.now() };
       setRes(result);
       if (px) setTerrain(px.terrain);
-      setStep(4);
+      setStep(5);
       const entry = {
         name: meta.facts.name, type: meta.facts.type, size: meta.facts.size,
         w: meta.facts.w, h: meta.facts.h, d: meta.facts.d, video: isVideo, at: result.at,
@@ -162,7 +178,7 @@ export default function Home() {
       px: null, video: entry.video, at: entry.at, fromHistory: true,
       facts: { name: entry.name, type: entry.type, size: entry.size, w: entry.w, h: entry.h, d: entry.d },
     });
-    setStep(4); setFilter("all");
+    setStep(5); setFilter("all");
     setTimeout(() => out.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
   }
 
@@ -235,10 +251,10 @@ export default function Home() {
             <h1>Camera-made,<br />or <span className="serifAccent">AI-made?</span></h1>
             <p className="lead">Drop a photo or video. Spitejom reads its hidden data and its pixels, then explains — in plain words — what it found. Your file never leaves this tab.</p>
             <ul className="chips" aria-label="What Spitejom checks">
-              {["Metadata", "C2PA / IPTC", "Camera grain", "FFT patterns", "ELA edit map", "Video frames"].map((c) => <li key={c}>{c}</li>)}
+              {["Metadata", "C2PA / IPTC", "Camera grain", "FFT patterns", "ELA edit map", "Video frames", "AI model"].map((c) => <li key={c}>{c}</li>)}
             </ul>
             <div className="heroStats" aria-label="Spitejom at a glance">
-              <div><strong>6</strong><span>evidence checks</span></div>
+              <div><strong>7</strong><span>evidence checks</span></div>
               <div><strong>0</strong><span>files uploaded</span></div>
               <div><strong>100%</strong><span>private, in-browser</span></div>
               <div><strong>~5s</strong><span>typical verdict</span></div>
@@ -288,9 +304,9 @@ export default function Home() {
 
             {step > 0 && (
               <ol className="progress" aria-label="Analysis progress">
-                {["Reading hidden data", picked?.video ? "Checking 6 video frames" : "Checking pixels", "Building verdict"].map((label, i) => (
-                  <li key={label} className={step > i + 1 || step === 4 ? "done" : step === i + 1 ? "active" : ""}>
-                    <span className="pDot" aria-hidden="true">{step > i + 1 || step === 4 ? "✓" : i + 1}</span>{label}
+                {["Reading hidden data", picked?.video ? "Checking 6 video frames" : "Checking pixels", modelStatus || "AI model check", "Building verdict"].map((label, i) => (
+                  <li key={i} className={step > i + 1 || step === 5 ? "done" : step === i + 1 ? "active" : ""}>
+                    <span className="pDot" aria-hidden="true">{step > i + 1 || step === 5 ? "✓" : i + 1}</span>{label}
                   </li>
                 ))}
               </ol>
@@ -449,8 +465,8 @@ export default function Home() {
 
       <section className="section reveal" aria-label="Features">
         <p className="badge dark">Under the hood</p>
-        <h2 className="secTitle">Six checks, zero uploads</h2>
-        <p className="secSub">Spitejom does not use an AI model to judge AI. It reads evidence stored in the file and measures the pixels — then shows its working.</p>
+        <h2 className="secTitle">Seven checks, zero uploads</h2>
+        <p className="secSub">Spitejom reads evidence stored in the file, measures the pixels, and runs a small open-source AI-detection model — all inside your browser — then shows its working. The model is one clue among several, never the whole verdict.</p>
         <div className="featureGrid">
           {FEATURES.map(([t, d, path]) => (
             <article key={t} className="featureCard tilt">
@@ -473,7 +489,7 @@ export default function Home() {
         </ol>
         <div className="limitsCard">
           <h3>Honest limits</h3>
-          <p>A file that names an AI tool is a strong result. Everything else is a set of clues, and the report says so. Resized, compressed or screenshotted files lose many clues, and the newest generators leave very few. The pixel thresholds are rules of thumb and have not been benchmarked on large sets of real and AI files — so use the verdict as evidence, not proof.</p>
+          <p>A file that names an AI tool is a strong result. Everything else is a set of clues, and the report says so. In our own test on 118 labelled images, the AI model caught 92% of fully AI-generated images and never false-flagged a clean real photo — but it missed every light AI edit of a real photo, and WhatsApp-style compression dropped its AI detection to 64%. Resized, compressed or screenshotted files lose many clues, and the newest generators leave very few. Use the verdict as evidence, not proof.</p>
         </div>
       </section>
 

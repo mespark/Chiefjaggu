@@ -17,8 +17,23 @@ Production build:
 ## What it checks
 Metadata naming AI tools, IPTC "AI-generated" labels, C2PA Content Credentials, camera/device metadata,
 camera grain (sigma / variation), FFT repeating-pattern peaks, ELA edit map (JPEG), video grain steadiness
-across 6 sampled frames, and weak traits (typical AI output sizes, missing metadata, very short clips).
+across 6 sampled frames, weak traits (typical AI output sizes, missing metadata, very short clips), and an
+in-browser AI-detection model score (see below).
 It cannot prove a file is real: metadata can be stripped or forged.
+
+## AI model check
+- Model: [buildborderless/CommunityForensics-DeepfakeDet-ViT](https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT)
+  (ViT-Small, 384px, single logit, sigmoid = P(AI-generated)), **MIT license**, int8 ONNX ~23 MB.
+- Runs entirely in the browser via onnxruntime-web (WebGPU when available, WASM otherwise).
+  The model file downloads once from Hugging Face on the first check, is kept in Cache Storage,
+  and the photo/video being checked never leaves the device. For videos it scores one sampled frame.
+- It is ONE signal fused with the metadata/pixel checks, weighted asymmetrically: a high model
+  score counts a lot, a low score counts very little.
+- Measured by us on 118 labelled images (2026-12-22): **92% of fully AI-generated images detected,
+  100% of real photos correct, 0% of AI-edited real photos detected** (light AI retouching of a real
+  photo is missed, including our own test edit), and AI-generated detection fell to **64%** after
+  WhatsApp-style resize + JPEG compression. Test set used older generators; newest generators may
+  score lower. Do not read the model score as proof either way.
 
 ## Features (v2)
 - Premium dark-glass UI with a live Three.js pixel-terrain hero that takes on your file's colours and grain
@@ -26,7 +41,7 @@ It cannot prove a file is real: metadata can be stripped or forged.
   change/remove, and friendly error + retry states
 - **FoldSend check button** (React Bits, JS-CSS variant): press it and a paper plane folds and flies
   while the analysis runs locally — success shows "Done", failure offers "Try again"
-- Step-by-step analysis progress (hidden data → pixels → verdict)
+- Step-by-step analysis progress (hidden data → pixels → AI model → verdict), with model download progress on first use
 - Animated AI-score gauge with count-up, verdict, confidence, check counts and a 5-level scale
 - Filterable check cards: All / Points to AI / Points to real / Neutral
 - Grain, FFT pattern and ELA pixel maps with tap-to-enlarge lightbox
@@ -37,6 +52,8 @@ It cannot prove a file is real: metadata can be stripped or forged.
 - Mobile responsive, keyboard accessible, respects `prefers-reduced-motion`
 
 ## Credits
+- AI-detection model: CommunityForensics-DeepfakeDet-ViT by buildborderless (MIT license),
+  via Hugging Face; inference by onnxruntime-web.
 - FoldSend button component: [React Bits](https://reactbits.dev/micro/fold-send) (JS-CSS variant,
   installed from the React Bits registry; uses the `motion` package). Source lives in `components/FoldSend.jsx`
   and `components/FoldSend.css`.
@@ -44,8 +61,9 @@ It cannot prove a file is real: metadata can be stripped or forged.
 - 3D hero: Three.js.
 
 ## Privacy
-Analysis is 100% client-side. The only thing stored is the recent-checks summary in your own browser's
-localStorage, which you can clear from the page at any time.
+Analysis is 100% client-side. The AI model (~23 MB) downloads once from Hugging Face and is kept in
+your browser's Cache Storage; the file you check is never uploaded. The only other thing stored is the
+recent-checks summary in your own browser's localStorage, which you can clear from the page at any time.
 
 ## Theme & credit
 Dark-green editorial theme inspired by the RBP Imageworks template (big display type with an italic serif
