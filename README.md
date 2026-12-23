@@ -1,83 +1,119 @@
+<div align="center">
+
+<img src="app/icon.svg" alt="ChiefJaggu logo" width="140" height="140" />
+
 # ChiefJaggu
 
-Checks photos and videos for signs of AI generation. Everything runs in the browser; files are never uploaded.
+### Photo asli hai ya AI? Chief bata dega. 🐒
 
-## Run locally
-    npm install
-    npm run dev      # http://localhost:3000
+**Check whether a photo or video looks AI-generated or real-camera-made — entirely inside your browser. Your file is never uploaded.**
 
-Production build:
-    npm run build
-    npm start
+[![Live Website](https://img.shields.io/badge/%F0%9F%8C%90_Live-chiefjaggu.mespark.in-0A3527?style=for-the-badge)](https://chiefjaggu.mespark.in)
+[![License: MIT](https://img.shields.io/badge/License-MIT-D8FF7A?style=for-the-badge&labelColor=0A3527)](LICENSE)
+[![Made by Spark](https://img.shields.io/badge/Made_by-Spark-57E6A8?style=for-the-badge&labelColor=0A3527)](https://mespark.in)
 
-## Deploy
-    git init && git add . && git commit -m "ChiefJaggu"
-    # push to a GitHub repo, then import the repo at vercel.com/new (no settings needed)
+[🌐 Website](https://chiefjaggu.mespark.in) · [📸 Instagram](https://instagram.com/mespark.py) · [✈️ Telegram](https://t.me/btwspark) · [⚡ mespark.in](https://mespark.in)
 
-## What it checks
-Metadata naming AI tools, IPTC "AI-generated" labels, C2PA Content Credentials, camera/device metadata,
-camera grain (sigma / variation), FFT repeating-pattern peaks, ELA edit map (JPEG), video grain steadiness
-across 6 sampled frames, weak traits (typical AI output sizes, missing metadata, very short clips), and an
-in-browser AI-detection model score (see below).
-It cannot prove a file is real: metadata can be stripped or forged.
+</div>
 
-## AI model check
-- Model: [buildborderless/CommunityForensics-DeepfakeDet-ViT](https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT)
-  (ViT-Small, 384px, single logit, sigmoid = P(AI-generated)), **MIT license**, int8 ONNX ~23 MB.
-- Runs entirely in the browser via onnxruntime-web (WASM; the int8 ops are CPU-oriented).
-  The model file downloads once on the first check from Hugging Face, is kept in Cache Storage,
-  and the photo/video being checked never leaves the device. For videos it scores one sampled frame.
-- Browser-compatibility note: the stock Hugging Face int8 file does not run in onnxruntime-web
-  1.20.1 (its ConvInteger patch-embedding node has no WASM implementation, so the model silently
-  never ran). On first download the app rewrites that one conv in-browser as
-  DequantizeLinear -> Conv (`lib/onnxPatch.js`, a minimal protobuf splicer; same int8 weights,
-  patched output byte-identical to our verified offline copy, scores identical) and caches the
-  patched bytes. Runtime patching is used because the 23 MB binary cannot be committed through
-  our GitHub connector (>16 MB limit). The q4 variant was tested and rejected (accuracy collapses).
-- Screenshots: black bars / app UI are detected and cropped away, and the model scores up to
-  four framings (full file, content band, two end tiles), taking the max with a lone-tile
-  guard, because the model is very crop-sensitive and a centre crop of a screenshot can be
-  mostly bars.
-- It is ONE signal fused with the metadata/pixel checks, weighted asymmetrically: a high model
-  score counts a lot, a low score counts very little.
-- Measured by us on 118 labelled images (2026-12-22): **92% of fully AI-generated images detected,
-  100% of real photos correct, 0% of AI-edited real photos detected** (light AI retouching of a real
-  photo is missed, including our own test edit), and AI-generated detection fell to **64%** after
-  WhatsApp-style resize + JPEG compression. Test set used older generators; newest generators may
-  score lower. Do not read the model score as proof either way.
+---
 
-## Features (v2)
-- Premium dark-glass UI with a live Three.js pixel-terrain hero that takes on your file's colours and grain
-- Upload by drag & drop, tap-to-choose, or paste from clipboard (Ctrl+V), with preview, file facts,
-  change/remove, and friendly error + retry states
-- **FoldSend check button** (React Bits, JS-CSS variant): press it and a paper plane folds and flies
-  while the analysis runs locally — success shows "Done", failure offers "Try again"
-- Step-by-step analysis progress (hidden data → pixels → AI model → verdict), with model download progress on first use
-- Animated AI-score gauge with count-up, verdict, confidence, check counts and a 5-level scale
-- Filterable check cards: All / Points to AI / Points to real / Neutral
-- Grain, FFT pattern and ELA pixel maps with tap-to-enlarge lightbox
-- File facts grid including pixel metrics (sigma, cv, peaks, maxZ, ELA ratio, video frames/tcv)
-- Report actions: copy summary, download .txt / .json, share (Web Share API), check another file
-- Recent-checks history in localStorage (name, verdict, score, date only — no file data), with clear button;
-  tap an entry to reopen its saved report
-- Mobile responsive, keyboard accessible, respects `prefers-reduced-motion`
+## What is ChiefJaggu?
 
-## Credits
-- AI-detection model: CommunityForensics-DeepfakeDet-ViT by buildborderless (MIT license),
-  via Hugging Face; inference by onnxruntime-web.
-- FoldSend button component: [React Bits](https://reactbits.dev/micro/fold-send) (JS-CSS variant,
-  installed from the React Bits registry; uses the `motion` package). Source lives in `components/FoldSend.jsx`
-  and `components/FoldSend.css`.
-- Fonts: IBM Plex Sans + Bricolage Grotesque via `next/font`.
-- 3D hero: Three.js.
+ChiefJaggu is a free, open-source web app that inspects a photo or video and explains — in plain words — whether it looks **AI-generated** or like a **real camera capture**.
 
-## Privacy
-Analysis is 100% client-side. The AI model (~23 MB) downloads once from Hugging Face and is kept in
-your browser's Cache Storage; the file you check is never uploaded. The only other thing stored is the
-recent-checks summary in your own browser's localStorage, which you can clear from the page at any time.
+Drop a file, press **Check file**, and you get a score out of 100, a clear verdict, and the evidence behind it. Everything runs **locally in your browser tab**: metadata reading, pixel analysis, and even an AI-detection model. Your photo or video **never leaves your device**.
 
-## Theme & credit
-Dark-green editorial theme inspired by the RBP Imageworks template (big display type with an italic serif
-accent, stat row, pricing-style feature cards, FAQ accordion, generous spacing) — adapted to ChiefJaggu,
-no template text or images reused. 3D: Three.js pixel-terrain hero plus pointer-tilt feature/how cards.
-Footer credit: **Made by [Spark](https://mespark.in)**.
+> ⚠️ No tool can *prove* a file is real. Metadata can be stripped or forged, and screenshots or forwarded copies lose most clues. ChiefJaggu shows the evidence it found and how confident it is — treat "Likely real" as a good sign, never a guarantee.
+
+## ✨ Features
+
+- 🔍 **7 evidence checks** — AI-tool metadata, C2PA Content Credentials, IPTC AI labels, camera/device data, camera grain, FFT pattern map, and ELA edit map
+- 🤖 **In-browser AI model** — a small open-source detection model ([CommunityForensics](https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT), MIT) runs on your device, lazy-loaded once and cached
+- 🎬 **Photo + video** — JPG, PNG, WebP photos and MP4, MOV, WebM videos (video frames are sampled and compared)
+- 📊 **Plain-language report** — score, verdict, per-check reasons, pixel maps, copy/download/share
+- 🖼️ **Share card** — one tap creates a beautiful result image for WhatsApp / status / social media
+- 🇮🇳 **Hindi mode** — full English ⇄ हिंदी interface
+- 📱 **Installable PWA + offline** — add it to your home screen like an app; after the first visit it opens and checks files **without internet**
+- 🔒 **Private by design** — no uploads, no account, no tracking of your files; only a small local history (name, score, date) stays in your browser
+- 🎨 **Fun UI** — dark-green editorial theme, FoldSend paper-plane check button, recent-checks history
+
+## 🧪 How accurate is it?
+
+Tested on **118 labelled images** (real, AI-generated, AI-edited, plus WhatsApp-style compressed copies):
+
+| Image type | Model result |
+|---|---|
+| Fully AI-generated | **92% caught** ✅ |
+| Real camera photos | **100% not false-flagged** ✅ |
+| AI-generated after WhatsApp compression | 64% caught |
+| Light AI edits of real photos | Missed — the report says so honestly |
+
+The model is **one clue among several**, never the whole verdict. Newest generators and heavy compression are harder — the app tells you when it can't tell.
+
+## 🚀 Try it
+
+👉 **[chiefjaggu.mespark.in](https://chiefjaggu.mespark.in)**
+
+1. Drop a photo or video (or tap to choose, or paste with `Ctrl+V`)
+2. Press **Check file** and watch it fly ✈️
+3. Read the verdict, explore the checks, share the card
+
+## 🛠️ Run it yourself
+
+```bash
+git clone https://github.com/mespark/Jaggu.git
+cd Jaggu
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). To build for production:
+
+```bash
+npm run build
+npm start
+```
+
+Deploy anywhere that serves a Next.js app (the live site runs on Vercel). No API keys, no server, no database needed.
+
+## 🧩 Tech stack
+
+- [Next.js](https://nextjs.org) + React
+- [ONNX Runtime Web](https://onnxruntime.ai) — runs the detection model in the browser (WASM)
+- [CommunityForensics-DeepfakeDet-ViT](https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT) — int8 model (~23 MB, MIT), downloaded once from Hugging Face, patched in-browser, then cached
+- Canvas API — grain / FFT / ELA pixel analysis and share-card generation
+- Service worker — offline app shell and runtime caching
+
+## 📁 Project structure
+
+```
+app/          Pages, layout, manifest, icons
+components/   FoldSend check button
+lib/          Metadata + pixel analysis, verdict scoring,
+              AI model loader, Hindi translations, share card
+public/       Service worker (offline support)
+```
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome! Found a photo ChiefJaggu gets wrong? Open an issue with the score and what the file actually was — that helps improve the checks.
+
+## 📄 License
+
+[MIT](LICENSE) — free to use, modify, and share. The detection model is also MIT-licensed by its authors.
+
+---
+
+<div align="center">
+
+<img src="app/icon.svg" alt="ChiefJaggu" width="56" height="56" />
+
+**ChiefJaggu** · [chiefjaggu.mespark.in](https://chiefjaggu.mespark.in)
+
+Made by **[Spark](https://mespark.in)** ⚡
+[Instagram @mespark.py](https://instagram.com/mespark.py) · [Telegram @btwspark](https://t.me/btwspark)
+
+*Photo asli hai ya AI? Chief bata dega.* 🐒
+
+</div>
