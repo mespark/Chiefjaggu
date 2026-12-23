@@ -337,7 +337,7 @@ export default function Home() {
       </section>
 
       {history.length > 0 && (
-        <section className="section historySec reveal" aria-label="Recent checks">
+        <section className="section historySec" aria-label="Recent checks">
           <div className="secHead">
             <h2>Recent checks</h2>
             <button type="button" className="ghostBtn dark" onClick={clearHistory}>Clear history</button>
