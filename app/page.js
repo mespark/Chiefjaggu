@@ -6,6 +6,7 @@ import { analyzeImageFile, analyzeVideoFile } from "../lib/pixels";
 import { buildReport, LEVELS } from "../lib/verdict";
 import FoldSend from "../components/FoldSend";
 import { LOGO } from "../lib/logo";
+import { T, FEATURES_HI, STEPS_HI, FAQS_HI, LEVELS_HI, CONF_HI } from "../lib/i18n";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 const HISTORY_KEY = "spitejom-history-v1";
@@ -59,10 +60,22 @@ export default function Home() {
   const [history, setHistory] = useState([]), [toast, setToast] = useState(""), [dims, setDims] = useState(null);
   const busy = step > 0 && step < 5;
   const [modelStatus, setModelStatus] = useState("");
+  const [lang, setLang] = useState("en");
+  const [installEvt, setInstallEvt] = useState(null);
+  const t = T[lang];
+  const features = lang === "hi" ? FEATURES_HI : FEATURES;
+  const steps = lang === "hi" ? STEPS_HI : STEPS;
+  const faqs = lang === "hi" ? FAQS_HI : FAQS;
   const scoreShown = useCountUp(res?.report.score ?? 0, !!res);
 
   useEffect(() => {
     try { setHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]")); } catch { setHistory([]); }
+    try { const saved = localStorage.getItem("chiefjaggu-lang"); if (saved === "hi" || saved === "en") setLang(saved); } catch {}
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    const onInstall = (e) => { e.preventDefault(); setInstallEvt(e); };
+    addEventListener("beforeinstallprompt", onInstall);
     const els = document.querySelectorAll(".reveal");
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0, rootMargin: "0px 0px -40px 0px" });
     els.forEach((el) => io.observe(el));
@@ -75,10 +88,17 @@ export default function Home() {
     };
     const onLeave = (e) => { e.currentTarget.style.transform = ""; };
     tilts.forEach((el) => { el.addEventListener("pointermove", onMove); el.addEventListener("pointerleave", onLeave); });
-    return () => { io.disconnect(); tilts.forEach((el) => { el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerleave", onLeave); }); };
+    return () => { removeEventListener("beforeinstallprompt", onInstall); io.disconnect(); tilts.forEach((el) => { el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerleave", onLeave); }); };
   }, []);
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };
+  const switchLang = (l) => { setLang(l); try { localStorage.setItem("chiefjaggu-lang", l); } catch {} };
+  async function installApp() {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch {}
+    setInstallEvt(null);
+  }
 
   const acceptFile = useCallback((file) => {
     if (!file) return;
@@ -223,6 +243,29 @@ export default function Home() {
     } else copySummary();
   }
 
+  async function shareCard() {
+    try {
+      const { makeShareCard } = await import("../lib/shareCard");
+      const label = lang === "hi" ? LEVELS_HI[r.level.id].label : r.level.label;
+      const reason = lang === "hi" ? LEVELS_HI[r.level.id].text : r.level.text;
+      const blob = await makeShareCard({
+        score: r.score, label, reason,
+        thumbUrl: picked && !res.fromHistory ? picked.url : null,
+        video: res.video,
+      });
+      const file = new File([blob], "chiefjaggu-card.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "ChiefJaggu", text: "Photo asli hai ya AI? Chief bata dega. chiefjaggu.mespark.in" });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "chiefjaggu-card.png"; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(t.cardMade);
+      }
+    } catch { showToast(t.cardFail); }
+  }
+
   const counts = useMemo(() => ({
     all: r?.checks.length || 0,
     flag: r?.checks.filter((c) => c.state === "flag").length || 0,
@@ -231,9 +274,9 @@ export default function Home() {
   }), [r]);
   const visibleChecks = r ? r.checks.filter((c) => filter === "all" || c.state === filter) : [];
   const maps = res?.px ? [
-    { src: res.px.maps.noise, title: "Grain map", cap: "Brighter means more grain. Camera photos show grain almost everywhere. AI images are often smooth or patchy." },
-    { src: res.px.maps.spectrum, title: "Pattern map (FFT)", cap: "Bright dots away from the centre point to repeating artificial patterns. A soft glow around the centre is normal." },
-    ...(res.px.ela ? [{ src: res.px.ela.url, title: "Edit map (ELA)", cap: "Bright patches compress differently from the rest, which can mean edited or pasted-in areas." }] : []),
+    { src: res.px.maps.noise, title: t.maps[0][0], cap: t.maps[0][1] },
+    { src: res.px.maps.spectrum, title: t.maps[1][0], cap: t.maps[1][1] },
+    ...(res.px.ela ? [{ src: res.px.ela.url, title: t.maps[2][0], cap: t.maps[2][1] }] : []),
   ] : [];
   const gaugeArc = Math.PI * 80;
 
@@ -244,25 +287,32 @@ export default function Home() {
         <div className="heroGlow" aria-hidden="true" />
         <header className="topbar">
           <p className="brand"><img className="brandLogo" src={LOGO} alt="" width="38" height="38" />ChiefJaggu</p>
-          <p className="privacyPill">100% private · runs in your browser</p>
+          <div className="topActions">
+          <p className="privacyPill">{t.privacyPill}</p>
+          {installEvt && <button type="button" className="installBtn" onClick={installApp}>{t.install}</button>}
+          <div className="langToggle" role="group" aria-label="Language / भाषा">
+            <button type="button" className={lang === "en" ? "on" : ""} onClick={() => switchLang("en")}>EN</button>
+            <button type="button" className={lang === "hi" ? "on" : ""} onClick={() => switchLang("hi")}>हिं</button>
+          </div>
+        </div>
         </header>
         <div className="heroGrid">
           <div className="heroText">
-            <p className="badge">AI photo &amp; video detector</p>
-            <h1>Camera-made,<br />or <span className="serifAccent">AI-made?</span></h1>
-            <p className="lead">Drop a photo or video. ChiefJaggu reads its hidden data and its pixels, then explains — in plain words — what it found. Your file never leaves this tab.</p>
+            <p className="badge">{t.badge}</p>
+            <h1>{t.h1a}<br /><span className="serifAccent">{t.h1b}</span></h1>
+            <p className="lead">{t.lead}</p>
             <ul className="chips" aria-label="What ChiefJaggu checks">
-              {["Metadata", "C2PA / IPTC", "Camera grain", "FFT patterns", "ELA edit map", "Video frames", "AI model"].map((c) => <li key={c}>{c}</li>)}
+              {t.chips.map((c) => <li key={c}>{c}</li>)}
             </ul>
             <div className="heroStats" aria-label="ChiefJaggu at a glance">
-              <div><strong>7</strong><span>evidence checks</span></div>
-              <div><strong>0</strong><span>files uploaded</span></div>
-              <div><strong>100%</strong><span>private, in-browser</span></div>
-              <div><strong>~5s</strong><span>typical verdict</span></div>
+              <div><strong>7</strong><span>{t.stats[0]}</span></div>
+              <div><strong>0</strong><span>{t.stats[1]}</span></div>
+              <div><strong>100%</strong><span>{t.stats[2]}</span></div>
+              <div><strong>~5s</strong><span>{t.stats[3]}</span></div>
             </div>
             <ol className="miniSteps">
-              {STEPS.map(([n, t, d]) => (
-                <li key={n}><span className="stepNum">{n}</span><div><strong>{t}</strong><p>{d}</p></div></li>
+              {steps.map(([n, tt, d]) => (
+                <li key={n}><span className="stepNum">{n}</span><div><strong>{tt}</strong><p>{d}</p></div></li>
               ))}
             </ol>
           </div>
@@ -295,8 +345,8 @@ export default function Home() {
                   <span className="dropIcon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
                   </span>
-                  <p className="big">{drag ? "Let go — we’ve got it" : "Drop a photo or video here"}</p>
-                  <p className="sub">or tap to choose · paste with Ctrl+V<br />JPG, PNG, WebP, MP4, MOV or WebM</p>
+                  <p className="big">{drag ? t.dropDrag : t.dropBig}</p>
+                  <p className="sub">{t.dropSub1}<br />{t.dropSub2}</p>
                 </>
               )}
               <input ref={input} type="file" accept="image/*,video/*" className="fileInput" aria-label="Choose a photo or video"
@@ -305,7 +355,7 @@ export default function Home() {
 
             {step > 0 && (
               <ol className="progress" aria-label="Analysis progress">
-                {["Reading hidden data", picked?.video ? "Checking 6 video frames" : "Checking pixels", modelStatus || "AI model check", "Building verdict"].map((label, i) => (
+                {[t.progress[0], picked?.video ? t.progress[2] : t.progress[1], modelStatus || t.progress[3], t.progress[4]].map((label, i) => (
                   <li key={i} className={step > i + 1 || step === 5 ? "done" : step === i + 1 ? "active" : ""}>
                     <span className="pDot" aria-hidden="true">{step > i + 1 || step === 5 ? "✓" : i + 1}</span>{label}
                   </li>
@@ -317,20 +367,20 @@ export default function Home() {
               <FoldSend
                 onSend={runAnalysis}
                 onError={() => {}}
-                label="Check file" pendingLabel="Checking" successLabel="Done" retryLabel="Try again"
+                label={t.check} pendingLabel={t.checking} successLabel={t.done} retryLabel={t.retry}
                 background="#242426" color="#fafafa" successColor="#8cd8b6" errorColor="#f29b91"
                 width={166} height={50} radius={15} foldDuration={480} flightDuration={570} resetDelay={1700}
                 disabled={!picked || busy}
               />
               {picked && !busy && (
                 <>
-                  <button type="button" className="ghostBtn" onClick={() => input.current.click()}>Change</button>
-                  <button type="button" className="ghostBtn danger" onClick={clearFile}>Remove</button>
+                  <button type="button" className="ghostBtn" onClick={() => input.current.click()}>{t.change}</button>
+                  <button type="button" className="ghostBtn danger" onClick={clearFile}>{t.remove}</button>
                 </>
               )}
             </div>
             <p className="privacyNote" role="status">
-              {busy ? "Checking locally — nothing is being uploaded…" : picked ? "Ready. Press Check file and watch it fly." : "Your file is checked inside your browser and never uploaded."}
+              {busy ? t.noteBusy : picked ? t.noteReady : t.noteIdle}
             </p>
             {error && <p className="error" role="alert">{error}</p>}
           </div>
@@ -340,17 +390,17 @@ export default function Home() {
       {history.length > 0 && (
         <section className="section historySec" aria-label="Recent checks">
           <div className="secHead">
-            <h2>Recent checks</h2>
-            <button type="button" className="ghostBtn dark" onClick={clearHistory}>Clear history</button>
+            <h2>{t.recent}</h2>
+            <button type="button" className="ghostBtn dark" onClick={clearHistory}>{t.clearHistory}</button>
           </div>
-          <p className="secSub">Stored only in this browser — name, score and date. No file data is kept.</p>
+          <p className="secSub">{t.recentSub}</p>
           <ul className="historyList">
             {history.map((h, i) => (
               <li key={h.at + "-" + i}>
                 <button type="button" className="historyItem" onClick={() => openHistory(h)}>
                   <span className={`scoreDot ${h.score >= 60 ? "ai" : h.score <= 39 ? "real" : "mid"}`}>{h.score}</span>
                   <span className="hMeta"><strong title={h.name}>{h.name}</strong>
-                    <small>{h.label} · {new Date(h.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</small></span>
+                    <small>{lang === "hi" && LEVELS_HI[h.levelId] ? LEVELS_HI[h.levelId].label : h.label} · {new Date(h.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</small></span>
                   <span className="hArrow" aria-hidden="true">→</span>
                 </button>
               </li>
@@ -361,7 +411,7 @@ export default function Home() {
 
       {r && (
         <section className="section results" ref={out} aria-live="polite">
-          <p className="badge dark">{res.fromHistory ? "Saved report" : "Your report"}</p>
+          <p className="badge dark">{res.fromHistory ? t.savedReport : t.yourReport}</p>
           <div className="verdictRow">
             <div className="thumbCard">
               {picked && !res.fromHistory
@@ -381,33 +431,34 @@ export default function Home() {
                   <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" strokeWidth="16" strokeLinecap="round"
                     strokeDasharray={gaugeArc} strokeDashoffset={gaugeArc * (1 - scoreShown / 100)} />
                 </svg>
-                <div className="gaugeText"><strong>{scoreShown}</strong><span>AI score / 100</span></div>
+                <div className="gaugeText"><strong>{scoreShown}</strong><span>{t.aiScore}</span></div>
               </div>
-              <h2>{r.level.label}</h2>
-              <p className="vtext">{r.level.text}</p>
+              <h2>{lang === "hi" ? LEVELS_HI[r.level.id].label : r.level.label}</h2>
+              <p className="vtext">{lang === "hi" ? LEVELS_HI[r.level.id].text : r.level.text}</p>
               <div className="scale" aria-hidden="true">
-                <ol>{LEVELS.map((l) => <li key={l.id} className={l.id === r.level.id ? "on" : ""}>{l.label}</li>)}</ol>
+                <ol>{LEVELS.map((l) => <li key={l.id} className={l.id === r.level.id ? "on" : ""}>{lang === "hi" ? LEVELS_HI[l.id].label : l.label}</li>)}</ol>
               </div>
               <div className="statRow">
-                <div><span>Confidence</span><strong>{r.confidence}</strong></div>
-                <div><span>Checks run</span><strong>{r.count}</strong></div>
-                <div><span>Points to AI</span><strong>{counts.flag}</strong></div>
-                <div><span>Points to real</span><strong>{counts.ok}</strong></div>
+                <div><span>{t.confidence}</span><strong>{lang === "hi" ? CONF_HI[r.confidence] : r.confidence}</strong></div>
+                <div><span>{t.checksRun}</span><strong>{r.count}</strong></div>
+                <div><span>{t.pointsAi}</span><strong>{counts.flag}</strong></div>
+                <div><span>{t.pointsReal}</span><strong>{counts.ok}</strong></div>
               </div>
-              <p className="next"><strong>What to do next.</strong> {r.next}</p>
+              <p className="next"><strong>{t.next}</strong> {r.next}</p>
               <div className="reportActions">
-                <button type="button" className="actionBtn primary" onClick={copySummary}>Copy summary</button>
+                <button type="button" className="actionBtn primary" onClick={shareCard}>{t.shareCard}</button>
+                <button type="button" className="actionBtn" onClick={copySummary}>{t.copy}</button>
                 <button type="button" className="actionBtn" onClick={() => download("txt")}>Download .txt</button>
                 <button type="button" className="actionBtn" onClick={() => download("json")}>Download .json</button>
-                <button type="button" className="actionBtn" onClick={shareReport}>Share</button>
-                <button type="button" className="actionBtn" onClick={() => { clearFile(); scrollTo({ top: 0, behavior: "smooth" }); }}>Check another file</button>
+                <button type="button" className="actionBtn" onClick={shareReport}>{t.share}</button>
+                <button type="button" className="actionBtn" onClick={() => { clearFile(); scrollTo({ top: 0, behavior: "smooth" }); }}>{t.another}</button>
               </div>
             </div>
           </div>
 
-          <h3>Why we say this</h3>
+          <h3>{t.why}</h3>
           <div className="tabs" role="tablist" aria-label="Filter checks">
-            {[["all", "All"], ["flag", "Points to AI"], ["ok", "Points to real"], ["info", "Neutral"]].map(([k, label]) => (
+            {[["all", t.tabs[0]], ["flag", t.tabs[1]], ["ok", t.tabs[2]], ["info", t.tabs[3]]].map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={filter === k}
                 className={filter === k ? "tab on" : "tab"} onClick={() => setFilter(k)}>
                 {label} <span>{counts[k]}</span>
@@ -423,12 +474,12 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-          ) : <p className="secSub">No checks in this group for this file.</p>}
+          ) : <p className="secSub">{t.noChecks}</p>}
 
           {maps.length > 0 && (
             <>
-              <h3>What the pixels look like</h3>
-              <p className="secSub">Tap any map to enlarge it.</p>
+              <h3>{t.pixelsTitle}</h3>
+              <p className="secSub">{t.pixelsSub}</p>
               <div className="figs">
                 {maps.map((m) => (
                   <figure key={m.title}>
@@ -443,62 +494,62 @@ export default function Home() {
             </>
           )}
 
-          <h3>About this file</h3>
+          <h3>{t.about}</h3>
           <dl className="factsGrid">
-            <div><dt>Name</dt><dd>{f.name}</dd></div>
-            <div><dt>Type</dt><dd>{f.type}</dd></div>
-            <div><dt>Size</dt><dd>{fmt(f.size)}</dd></div>
-            {f.w ? <div><dt>Dimensions</dt><dd>{f.w} × {f.h}</dd></div> : null}
-            {f.d ? <div><dt>Length</dt><dd>{num(f.d, 1)} s</dd></div> : null}
+            <div><dt>{t.facts[0]}</dt><dd>{f.name}</dd></div>
+            <div><dt>{t.facts[1]}</dt><dd>{f.type}</dd></div>
+            <div><dt>{t.facts[2]}</dt><dd>{fmt(f.size)}</dd></div>
+            {f.w ? <div><dt>{t.facts[3]}</dt><dd>{f.w} × {f.h}</dd></div> : null}
+            {f.d ? <div><dt>{t.facts[4]}</dt><dd>{num(f.d, 1)} s</dd></div> : null}
             {res.px && <>
-              <div><dt>Grain level (sigma)</dt><dd>{num(res.px.sigma)}</dd></div>
-              <div><dt>Grain variation (cv)</dt><dd>{num(res.px.cv)}</dd></div>
-              <div><dt>Pattern peaks</dt><dd>{res.px.peaks}</dd></div>
-              <div><dt>Strongest peak (maxZ)</dt><dd>{num(res.px.maxZ, 1)}</dd></div>
-              {res.px.ela ? <div><dt>ELA ratio</dt><dd>{num(res.px.ela.ratio, 1)}</dd></div> : null}
-              {res.px.frames ? <div><dt>Frames sampled</dt><dd>{res.px.frames}</dd></div> : null}
-              {typeof res.px.tcv === "number" ? <div><dt>Grain change across frames</dt><dd>{num(res.px.tcv)}</dd></div> : null}
+              <div><dt>{t.facts[5]}</dt><dd>{num(res.px.sigma)}</dd></div>
+              <div><dt>{t.facts[6]}</dt><dd>{num(res.px.cv)}</dd></div>
+              <div><dt>{t.facts[7]}</dt><dd>{res.px.peaks}</dd></div>
+              <div><dt>{t.facts[8]}</dt><dd>{num(res.px.maxZ, 1)}</dd></div>
+              {res.px.ela ? <div><dt>{t.facts[9]}</dt><dd>{num(res.px.ela.ratio, 1)}</dd></div> : null}
+              {res.px.frames ? <div><dt>{t.facts[10]}</dt><dd>{res.px.frames}</dd></div> : null}
+              {typeof res.px.tcv === "number" ? <div><dt>{t.facts[11]}</dt><dd>{num(res.px.tcv)}</dd></div> : null}
             </>}
-            <div><dt>Checked</dt><dd>{new Date(res.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</dd></div>
+            <div><dt>{t.facts[12]}</dt><dd>{new Date(res.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</dd></div>
           </dl>
         </section>
       )}
 
       <section className="section reveal" aria-label="Features">
-        <p className="badge dark">Under the hood</p>
-        <h2 className="secTitle">Seven checks, zero uploads</h2>
-        <p className="secSub">ChiefJaggu reads evidence stored in the file, measures the pixels, and runs a small open-source AI-detection model — all inside your browser — then shows its working. The model is one clue among several, never the whole verdict.</p>
+        <p className="badge dark">{t.featBadge}</p>
+        <h2 className="secTitle">{t.featTitle}</h2>
+        <p className="secSub">{t.featSub}</p>
         <div className="featureGrid">
-          {FEATURES.map(([t, d, path]) => (
-            <article key={t} className="featureCard tilt">
+          {features.map(([tt, d, path]) => (
+            <article key={tt} className="featureCard tilt">
               <span className="featureIcon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
               </span>
-              <h3>{t}</h3><p>{d}</p>
+              <h3>{tt}</h3><p>{d}</p>
             </article>
           ))}
         </div>
       </section>
 
       <section className="section reveal" aria-label="How it works">
-        <p className="badge dark">How it works</p>
-        <h2 className="secTitle">From drop to verdict in seconds</h2>
+        <p className="badge dark">{t.howBadge}</p>
+        <h2 className="secTitle">{t.howTitle}</h2>
         <ol className="howGrid">
-          {STEPS.map(([n, t, d]) => (
-            <li key={n} className="howCard tilt"><span className="howNum">{n}</span><h3>{t}</h3><p>{d}</p></li>
+          {steps.map(([n, tt, d]) => (
+            <li key={n} className="howCard tilt"><span className="howNum">{n}</span><h3>{tt}</h3><p>{d}</p></li>
           ))}
         </ol>
         <div className="limitsCard">
-          <h3>Honest limits</h3>
-          <p>A file that names an AI tool is a strong result. Everything else is a set of clues, and the report says so. In our own test on 118 labelled images, the AI model caught 92% of fully AI-generated images and never false-flagged a clean real photo — but it missed every light AI edit of a real photo, and WhatsApp-style compression dropped its AI detection to 64%. Resized, compressed or screenshotted files lose many clues, and the newest generators leave very few. Use the verdict as evidence, not proof.</p>
+          <h3>{t.limitsTitle}</h3>
+          <p>{t.limits}</p>
         </div>
       </section>
 
       <section className="section reveal" aria-label="Questions">
-        <p className="badge dark">Questions</p>
-        <h2 className="secTitle">Good to know</h2>
+        <p className="badge dark">{t.faqBadge}</p>
+        <h2 className="secTitle">{t.faqTitle}</h2>
         <div className="faqList">
-          {FAQS.map(([q, a]) => (
+          {faqs.map(([q, a]) => (
             <details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>
           ))}
         </div>
@@ -506,7 +557,8 @@ export default function Home() {
 
       <footer className="footer">
         <p className="brand"><img className="brandLogo" src={LOGO} alt="" width="38" height="38" />ChiefJaggu</p>
-        <p>Checks photos and videos for signs of AI generation — entirely in your browser. Check button by React Bits (FoldSend).</p>
+        <p>{t.footer}</p>
+        <p className="iosHint">{t.iosHint}</p>
         <p className="madeBy">Made by <a href="https://mespark.in" target="_blank" rel="noopener noreferrer">Spark</a></p>
       </footer>
 
