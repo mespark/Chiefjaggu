@@ -18,7 +18,7 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.025em}
 .heroGlow{position:absolute;inset:auto -20% -45% -20%;height:60%;background:radial-gradient(50% 100% at 50% 100%,rgba(184,241,53,.16),transparent 70%);pointer-events:none}
 .topbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px clamp(20px,5vw,56px)}
 .brand{font-family:var(--display);font-size:1.3rem;font-weight:700;margin:0;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
-.brandMark{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,var(--amber),#57E6A8,#0E7A52,#FFE14D,var(--amber));box-shadow:0 6px 18px rgba(140,230,120,.4);flex:none}
+.brandLogo{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(216,255,122,.85);box-shadow:0 6px 18px rgba(140,230,120,.45)}
 .privacyPill{margin:0;font-size:.82rem;font-weight:600;color:var(--mint);border:1px solid rgba(140,216,182,.45);background:rgba(140,216,182,.1);padding:6px 14px;border-radius:999px;white-space:nowrap}
 .heroGrid{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:clamp(28px,4vw,64px);align-items:center;width:min(1240px,100%);margin:0 auto;padding:12px clamp(20px,5vw,56px) 64px}
 .badge{display:inline-block;margin:0 0 18px;font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);

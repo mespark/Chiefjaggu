@@ -7,6 +7,8 @@ const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["nor
 
 export const metadata = {
   title: "ChiefJaggu: was this photo or video made by AI?",
+  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  openGraph: { title: "ChiefJaggu", description: "Photo asli hai ya AI? Chief bata dega.", images: ["/icon.svg"] },
   description: "Upload a photo or video. ChiefJaggu reads its hidden data and pixels and explains in plain words whether it looks AI-generated. Files stay on your device.",
 };
 

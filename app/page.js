@@ -5,6 +5,7 @@ import { analyzeFile } from "../lib/analyze";
 import { analyzeImageFile, analyzeVideoFile } from "../lib/pixels";
 import { buildReport, LEVELS } from "../lib/verdict";
 import FoldSend from "../components/FoldSend";
+import { LOGO } from "../lib/logo";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 const HISTORY_KEY = "spitejom-history-v1";
@@ -242,7 +243,7 @@ export default function Home() {
         <Scene terrain={terrain} busy={busy} />
         <div className="heroGlow" aria-hidden="true" />
         <header className="topbar">
-          <p className="brand"><span className="brandMark" aria-hidden="true" />ChiefJaggu</p>
+          <p className="brand"><img className="brandLogo" src={LOGO} alt="" width="38" height="38" />ChiefJaggu</p>
           <p className="privacyPill">100% private · runs in your browser</p>
         </header>
         <div className="heroGrid">
@@ -504,7 +505,7 @@ export default function Home() {
       </section>
 
       <footer className="footer">
-        <p className="brand"><span className="brandMark" aria-hidden="true" />ChiefJaggu</p>
+        <p className="brand"><img className="brandLogo" src={LOGO} alt="" width="38" height="38" />ChiefJaggu</p>
         <p>Checks photos and videos for signs of AI generation — entirely in your browser. Check button by React Bits (FoldSend).</p>
         <p className="madeBy">Made by <a href="https://mespark.in" target="_blank" rel="noopener noreferrer">Spark</a></p>
       </footer>
