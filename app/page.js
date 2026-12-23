@@ -63,7 +63,7 @@ export default function Home() {
   useEffect(() => {
     try { setHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]")); } catch { setHistory([]); }
     const els = document.querySelectorAll(".reveal");
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.12 });
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0, rootMargin: "0px 0px -40px 0px" });
     els.forEach((el) => io.observe(el));
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tilts = reduce ? [] : [...document.querySelectorAll(".tilt")];
