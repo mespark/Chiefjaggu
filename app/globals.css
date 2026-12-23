@@ -160,9 +160,26 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
 .factsGrid dd{margin:3px 0 0;font-weight:600;overflow-wrap:anywhere}
 
 /* ---------- features / how / faq ---------- */
-.featureGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-.featureCard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:transform .18s,box-shadow .18s}
-.featureCard:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(8,38,24,.11)}
+/* Feature slider: one card at a time, slide left for the next (Spark's
+   request — the stacked grid made the page very long). Native scroll-snap
+   keeps the swipe smooth on phones; arrows/dots cover desktop. */
+.featureGrid{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 2px 20px;margin:0 -2px}
+.featureGrid::-webkit-scrollbar{display:none}
+.featureCard{flex:0 0 min(540px,88%);scroll-snap-align:start;background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius);padding:24px;box-shadow:0 10px 26px rgba(8,38,24,.07)}
+.sliderControls{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:4px}
+.sliderBtn{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;
+  font-size:1.15rem;color:var(--ink);display:grid;place-items:center;transition:transform .15s,background .15s,opacity .15s}
+.sliderBtn:hover:not(:disabled){background:var(--ice);transform:translateY(-1px)}
+.sliderBtn:active:not(:disabled){transform:scale(.95)}
+.sliderBtn:disabled{opacity:.35;cursor:default}
+.sliderDots{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center}
+.sliderDot{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:#C4CDB4;cursor:pointer;transition:all .22s}
+.sliderDot.on{width:26px;background:var(--navy2)}
+.sliderCount{flex:none;color:var(--muted);font-weight:600;font-size:.9rem;min-width:44px;text-align:center}
+.sliderHint{margin:10px 0 0;color:var(--muted);font-size:.9rem;text-align:center}
+@media(prefers-reduced-motion:reduce){.featureGrid{scroll-behavior:auto}}
 .featureIcon{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;color:#3E6210;
   background:rgba(184,241,53,.18);border:1px solid rgba(140,230,120,.4);margin-bottom:14px}
 .featureIcon svg{width:24px;height:24px}
@@ -227,8 +244,7 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
 .heroStats span{font-size:.82rem;color:#9DBFA8;font-weight:600;letter-spacing:.04em}
 .section{padding:88px 24px 16px}
 .secTitle{font-size:clamp(2.1rem,4.6vw,3.3rem);line-height:1.04;max-width:16ch}
-.featureGrid{gap:18px}
-.featureCard{border-radius:24px;padding:30px;will-change:transform;transform-style:preserve-3d}
+.featureCard{border-radius:24px;padding:30px}
 .featureCard:first-child{background:linear-gradient(160deg,#0A3527,#04180F);color:var(--ice);border-color:#0A3527}
 .featureCard:first-child p{color:#9DBFA8}
 .featureCard h3{font-size:1.3rem}

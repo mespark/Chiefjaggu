@@ -1,5 +1,4 @@
 "use client";
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { analyzeFile } from "../lib/analyze";
 import { analyzeImageFile, analyzeVideoFile } from "../lib/pixels";
@@ -8,7 +7,10 @@ import FoldSend from "../components/FoldSend";
 import { LOGO } from "../lib/logo";
 import { T, FEATURES_HI, STEPS_HI, FAQS_HI, LEVELS_HI, CONF_HI, SHOT, GUIDE } from "../lib/i18n";
 
-const Scene = dynamic(() => import("./Scene"), { ssr: false });
+// Note: the old Three.js background scene is intentionally not mounted.
+// It was hidden by CSS (no animated background lines, per Spark) but still
+// loaded three.js and ran a WebGL render loop, wasting phone memory and
+// battery for something nobody could see.
 const HISTORY_KEY = "spitejom-history-v1";
 const fmt = (n) =>
   n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : n > 1e3 ? Math.max(1, Math.round(n / 1e3)) + " KB" : n + " B";
@@ -59,7 +61,7 @@ function useCountUp(target, active) {
 export default function Home() {
   const input = useRef(null), out = useRef(null), fileRef = useRef(null);
   const [drag, setDrag] = useState(false), [step, setStep] = useState(0), [error, setError] = useState("");
-  const [picked, setPicked] = useState(null), [res, setRes] = useState(null), [terrain, setTerrain] = useState(null);
+  const [picked, setPicked] = useState(null), [res, setRes] = useState(null);
   const [filter, setFilter] = useState("all"), [lightbox, setLightbox] = useState(null);
   const [history, setHistory] = useState([]), [toast, setToast] = useState(""), [dims, setDims] = useState(null);
   const [modelStatus, setModelStatus] = useState("");
@@ -67,6 +69,8 @@ export default function Home() {
   const [installEvt, setInstallEvt] = useState(null);
   const [mode, setMode] = useState("photo");
   const [shotStatus, setShotStatus] = useState("");
+  const featTrack = useRef(null);
+  const [featIdx, setFeatIdx] = useState(0);
   const totalSteps = mode === "shot" ? 5 : 4;
   const busy = step > 0 && step <= totalSteps;
   const [platform, setPlatform] = useState(null);
@@ -111,6 +115,25 @@ export default function Home() {
   }, []);
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };
+
+  // Feature slider: one card at a time, swipe/scroll sideways for the next.
+  const featStep = () => {
+    const el = featTrack.current, card = el?.querySelector(".featureCard");
+    return card ? card.offsetWidth + 18 : 0; // card width + gap
+  };
+  const onFeatScroll = () => {
+    const el = featTrack.current, step = featStep();
+    if (!el || !step) return;
+    setFeatIdx(Math.min(features.length - 1, Math.max(0, Math.round(el.scrollLeft / step))));
+  };
+  const slideFeat = (dir) => {
+    const el = featTrack.current, step = featStep();
+    if (el && step) el.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
+  const goFeat = (i) => {
+    const el = featTrack.current, step = featStep();
+    if (el && step) el.scrollTo({ left: i * step, behavior: "smooth" });
+  };
   const switchLang = (l) => { setLang(l); try { localStorage.setItem("chiefjaggu-lang", l); } catch {} };
   async function installApp() {
     if (!installEvt) return;
@@ -121,7 +144,7 @@ export default function Home() {
 
   const acceptFile = useCallback((file) => {
     if (!file) return;
-    setError(""); setRes(null); setTerrain(null); setStep(0); setDims(null);
+    setError(""); setRes(null); setStep(0); setDims(null);
     if (mode === "shot" && !file.type.startsWith("image/")) {
       setPicked(null); fileRef.current = null;
       setError(lang === "hi" ? "स्क्रीनशॉट जाँच के लिए फ़ोटो डालो — वीडियो के लिए फ़ोटो/वीडियो जाँच चुनो।" : "The screenshot check needs a photo. For a video, choose the photo / video check.");
@@ -158,7 +181,7 @@ export default function Home() {
   function clearFile() {
     if (picked) URL.revokeObjectURL(picked.url);
     fileRef.current = null;
-    setPicked(null); setRes(null); setTerrain(null); setError(""); setStep(0); setDims(null);
+    setPicked(null); setRes(null); setError(""); setStep(0); setDims(null);
   }
 
   // Runs entirely in the browser — this is what the FoldSend button sends.
@@ -172,24 +195,17 @@ export default function Home() {
       const meta = await analyzeFile(file);
       setStep(2);
       const px = isVideo ? await analyzeVideoFile(file) : await analyzeImageFile(file);
-      setStep(3);
-      setModelStatus("Loading AI model (first time only, about 23 MB)…");
-      let model;
-      try {
-        const { runModelCheck } = await import("../lib/model");
-        model = await runModelCheck(file, isVideo, ({ phase, percent }) => {
-          if (phase === "download") setModelStatus(`Downloading AI model (first time only)… ${percent}%`);
-          else if (phase === "cached" || phase === "loading") setModelStatus("Loading AI model…");
-          else if (phase === "running") setModelStatus(isVideo ? "AI model checking a video frame…" : "AI model checking the picture…");
-        });
-      } catch {
-        model = { error: true }; // fall back to metadata + pixel checks
-      }
-      setModelStatus("");
+      // Screenshot mode reads the words BEFORE the AI model runs, and frees
+      // any model session left over from an earlier check first. The OCR
+      // worker and the ONNX model are both heavy WASM engines; running
+      // them one after the other (never alive together) keeps peak memory
+      // down on phones, where the overlap can crash the whole tab.
       let shotText = null, ocrError = false;
       if (mode === "shot" && !isVideo) {
-        setStep(4);
+        setStep(3);
         try {
+          const { releaseModelSession } = await import("../lib/model");
+          await releaseModelSession();
           const { readScreenshotText } = await import("../lib/screenshot");
           const ocr = await readScreenshotText(file, (pct) => {
             setShotStatus(pct < 0 ? sh.progressReadDl : `${sh.progressRead}… ${pct}%`);
@@ -198,6 +214,20 @@ export default function Home() {
         } catch { ocrError = true; }
         setShotStatus("");
       }
+      setStep(mode === "shot" && !isVideo ? 4 : 3);
+      setModelStatus("Loading AI model (first time only, about 23 MB)…");
+      let model;
+      try {
+        const { runModelCheck } = await import("../lib/model");
+        model = await runModelCheck(file, isVideo, ({ phase, percent }) => {
+          if (phase === "download") setModelStatus(`Downloading AI model (first time only)… ${percent}%`);
+          else if (phase === "cached" || phase === "loading") setModelStatus("Loading AI model…");
+          else if (phase === "running") setModelStatus(isVideo ? "AI model checking a video frame…" : "AI model checking the picture…");
+        }, meta.facts);
+      } catch {
+        model = { error: true }; // fall back to metadata + pixel checks
+      }
+      setModelStatus("");
       setStep(totalSteps);
       await new Promise((r) => setTimeout(r, 350));
       const report = buildReport(meta, px, isVideo, model);
@@ -208,7 +238,6 @@ export default function Home() {
       }
       const result = { report, px, facts: meta.facts, video: isVideo, at: Date.now(), shot };
       setRes(result);
-      if (px) setTerrain(px.terrain);
       setStep(totalSteps + 1);
       const entry = {
         name: meta.facts.name, type: meta.facts.type, size: meta.facts.size,
@@ -327,7 +356,6 @@ export default function Home() {
   return (
     <main>
       <section className="hero">
-        <Scene terrain={terrain} busy={busy} />
         <div className="heroGlow" aria-hidden="true" />
         <header className="topbar">
           <p className="brand"><img className="brandLogo" src={LOGO} alt="" width="38" height="38" />ChiefJaggu</p>
@@ -413,8 +441,9 @@ export default function Home() {
 
             {step > 0 && (
               <ol className="progress" aria-label="Analysis progress">
-                {[t.progress[0], picked?.video ? t.progress[2] : t.progress[1], modelStatus || t.progress[3],
-                  ...(mode === "shot" ? [shotStatus || sh.progressRead] : []), t.progress[4]].map((label, i) => (
+                {[t.progress[0], picked?.video ? t.progress[2] : t.progress[1],
+                  ...(mode === "shot" ? [shotStatus || sh.progressRead] : []),
+                  modelStatus || t.progress[3], t.progress[4]].map((label, i) => (
                   <li key={i} className={step > i + 1 ? "done" : step === i + 1 ? "active" : ""}>
                     <span className="pDot" aria-hidden="true">{step > i + 1 ? "✓" : i + 1}</span>{label}
                   </li>
@@ -610,9 +639,10 @@ export default function Home() {
         <p className="badge dark">{t.featBadge}</p>
         <h2 className="secTitle">{t.featTitle}</h2>
         <p className="secSub">{t.featSub}</p>
-        <div className="featureGrid">
-          {features.map(([tt, d, path]) => (
-            <article key={tt} className="featureCard tilt">
+        <div className="featureGrid" ref={featTrack} onScroll={onFeatScroll}
+          role="region" aria-label={lang === "hi" ? "सुविधाएँ — अगली देखने के लिए स्लाइड करो" : "Features — slide sideways for the next one"}>
+          {features.map(([tt, d, path], i) => (
+            <article key={tt} className="featureCard" aria-label={`${i + 1} / ${features.length}: ${tt}`}>
               <span className="featureIcon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
               </span>
@@ -620,6 +650,21 @@ export default function Home() {
             </article>
           ))}
         </div>
+        <div className="sliderControls">
+          <button type="button" className="sliderBtn" onClick={() => slideFeat(-1)} disabled={featIdx === 0}
+            aria-label={lang === "hi" ? "पिछली सुविधा" : "Previous feature"}>←</button>
+          <div className="sliderDots" role="tablist" aria-label={lang === "hi" ? "सुविधा चुनो" : "Choose a feature"}>
+            {features.map(([tt], i) => (
+              <button key={tt} type="button" role="tab" aria-selected={featIdx === i}
+                className={featIdx === i ? "sliderDot on" : "sliderDot"} onClick={() => goFeat(i)}
+                aria-label={`${i + 1}: ${tt}`} />
+            ))}
+          </div>
+          <span className="sliderCount" aria-hidden="true">{featIdx + 1} / {features.length}</span>
+          <button type="button" className="sliderBtn" onClick={() => slideFeat(1)} disabled={featIdx === features.length - 1}
+            aria-label={lang === "hi" ? "अगली सुविधा" : "Next feature"}>→</button>
+        </div>
+        <p className="sliderHint">{lang === "hi" ? "अगली सुविधा देखने के लिए कार्ड को बाईं ओर स्लाइड करो" : "Slide the card left to see the next feature"}</p>
       </section>
 
       <section className="section reveal" aria-label="Understand your result">
