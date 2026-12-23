@@ -1,4 +1,4 @@
-# Spitejom
+# ChiefJaggu
 
 Checks photos and videos for signs of AI generation. Everything runs in the browser; files are never uploaded.
 
@@ -11,7 +11,7 @@ Production build:
     npm start
 
 ## Deploy
-    git init && git add . && git commit -m "Spitejom"
+    git init && git add . && git commit -m "ChiefJaggu"
     # push to a GitHub repo, then import the repo at vercel.com/new (no settings needed)
 
 ## What it checks
@@ -78,6 +78,6 @@ recent-checks summary in your own browser's localStorage, which you can clear fr
 
 ## Theme & credit
 Dark-green editorial theme inspired by the RBP Imageworks template (big display type with an italic serif
-accent, stat row, pricing-style feature cards, FAQ accordion, generous spacing) — adapted to Spitejom,
+accent, stat row, pricing-style feature cards, FAQ accordion, generous spacing) — adapted to ChiefJaggu,
 no template text or images reused. 3D: Three.js pixel-terrain hero plus pointer-tilt feature/how cards.
 Footer credit: **Made by [Spark](https://mespark.in)**.

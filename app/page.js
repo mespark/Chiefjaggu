@@ -28,7 +28,7 @@ const STEPS = [
 ];
 const FAQS = [
   ["Is my file uploaded anywhere?", "No. Every check — metadata, pixels, the AI model, verdict — runs locally in your browser tab. The AI model itself (about 23 MB) downloads once on your first check and is then kept in your browser; your photo or video never leaves the device. Close the tab and the file is gone. Only a small summary (file name, score, date) is kept in your browser's local history, and you can clear it any time."],
-  ["Can Spitejom prove a photo is real?", "No tool can. Metadata can be stripped or forged, and screenshots or forwarded copies lose most clues. Spitejom shows you the evidence it found and says how confident it is — treat “Likely real” as a good sign, never a guarantee."],
+  ["Can ChiefJaggu prove a photo is real?", "No tool can. Metadata can be stripped or forged, and screenshots or forwarded copies lose most clues. ChiefJaggu shows you the evidence it found and says how confident it is — treat “Likely real” as a good sign, never a guarantee."],
   ["Why does a real photo sometimes score as AI?", "Heavy filters, beauty mode, aggressive compression or AI upscaling of a real photo can all remove camera grain and add artificial patterns. That is why the report lists every check separately instead of only giving a number."],
   ["Which files work best?", "Original files straight from a camera, phone or generator. JPG, PNG and WebP photos, and MP4, MOV or WebM videos. Images under 256 × 256 pixels skip the pixel checks."],
 ];
@@ -192,12 +192,12 @@ export default function Home() {
   const summaryText = useMemo(() => {
     if (!r || !f) return "";
     const lines = [
-      `Spitejom report — ${f.name}`,
+      `ChiefJaggu report — ${f.name}`,
       `Verdict: ${r.level.label} (AI score ${r.score}/100, confidence ${r.confidence}, ${r.count} checks)`,
       r.level.text, "",
       ...r.checks.map((c) => `${c.state === "flag" ? "[AI]" : c.state === "ok" ? "[Real]" : "[Neutral]"} ${c.title} — ${c.plain}`),
       "", `What to do next: ${r.next}`,
-      "Checked locally in the browser with Spitejom. Not a guarantee — metadata can be stripped or forged.",
+      "Checked locally in the browser with ChiefJaggu. Not a guarantee — metadata can be stripped or forged.",
     ];
     return lines.join("\n");
   }, [r, f]);
@@ -212,13 +212,13 @@ export default function Home() {
       : summaryText;
     const url = URL.createObjectURL(new Blob([body], { type: kind === "json" ? "application/json" : "text/plain" }));
     const a = document.createElement("a");
-    a.href = url; a.download = `spitejom-report.${kind}`; a.click();
+    a.href = url; a.download = `chiefjaggu-report.${kind}`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     showToast(`Report downloaded (.${kind})`);
   }
   async function shareReport() {
     if (navigator.share) {
-      try { await navigator.share({ title: "Spitejom report", text: summaryText }); } catch {}
+      try { await navigator.share({ title: "ChiefJaggu report", text: summaryText }); } catch {}
     } else copySummary();
   }
 
@@ -242,18 +242,18 @@ export default function Home() {
         <Scene terrain={terrain} busy={busy} />
         <div className="heroGlow" aria-hidden="true" />
         <header className="topbar">
-          <p className="brand"><span className="brandMark" aria-hidden="true" />Spitejom</p>
+          <p className="brand"><span className="brandMark" aria-hidden="true" />ChiefJaggu</p>
           <p className="privacyPill">100% private · runs in your browser</p>
         </header>
         <div className="heroGrid">
           <div className="heroText">
             <p className="badge">AI photo &amp; video detector</p>
             <h1>Camera-made,<br />or <span className="serifAccent">AI-made?</span></h1>
-            <p className="lead">Drop a photo or video. Spitejom reads its hidden data and its pixels, then explains — in plain words — what it found. Your file never leaves this tab.</p>
-            <ul className="chips" aria-label="What Spitejom checks">
+            <p className="lead">Drop a photo or video. ChiefJaggu reads its hidden data and its pixels, then explains — in plain words — what it found. Your file never leaves this tab.</p>
+            <ul className="chips" aria-label="What ChiefJaggu checks">
               {["Metadata", "C2PA / IPTC", "Camera grain", "FFT patterns", "ELA edit map", "Video frames", "AI model"].map((c) => <li key={c}>{c}</li>)}
             </ul>
-            <div className="heroStats" aria-label="Spitejom at a glance">
+            <div className="heroStats" aria-label="ChiefJaggu at a glance">
               <div><strong>7</strong><span>evidence checks</span></div>
               <div><strong>0</strong><span>files uploaded</span></div>
               <div><strong>100%</strong><span>private, in-browser</span></div>
@@ -466,7 +466,7 @@ export default function Home() {
       <section className="section reveal" aria-label="Features">
         <p className="badge dark">Under the hood</p>
         <h2 className="secTitle">Seven checks, zero uploads</h2>
-        <p className="secSub">Spitejom reads evidence stored in the file, measures the pixels, and runs a small open-source AI-detection model — all inside your browser — then shows its working. The model is one clue among several, never the whole verdict.</p>
+        <p className="secSub">ChiefJaggu reads evidence stored in the file, measures the pixels, and runs a small open-source AI-detection model — all inside your browser — then shows its working. The model is one clue among several, never the whole verdict.</p>
         <div className="featureGrid">
           {FEATURES.map(([t, d, path]) => (
             <article key={t} className="featureCard tilt">
@@ -504,7 +504,7 @@ export default function Home() {
       </section>
 
       <footer className="footer">
-        <p className="brand"><span className="brandMark" aria-hidden="true" />Spitejom</p>
+        <p className="brand"><span className="brandMark" aria-hidden="true" />ChiefJaggu</p>
         <p>Checks photos and videos for signs of AI generation — entirely in your browser. Check button by React Bits (FoldSend).</p>
         <p className="madeBy">Made by <a href="https://mespark.in" target="_blank" rel="noopener noreferrer">Spark</a></p>
       </footer>

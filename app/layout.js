@@ -6,8 +6,8 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--display" 
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--serif" });
 
 export const metadata = {
-  title: "Spitejom: was this photo or video made by AI?",
-  description: "Upload a photo or video. Spitejom reads its hidden data and pixels and explains in plain words whether it looks AI-generated. Files stay on your device.",
+  title: "ChiefJaggu: was this photo or video made by AI?",
+  description: "Upload a photo or video. ChiefJaggu reads its hidden data and pixels and explains in plain words whether it looks AI-generated. Files stay on your device.",
 };
 
 export default function RootLayout({ children }) {
