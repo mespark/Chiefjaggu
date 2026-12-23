@@ -29,6 +29,7 @@ export const metadata = {
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESC },
   category: "technology",
+  verification: { google: "XNZqjMOKnoN0HAQArILzNeiGwNZSk_5c9ahSdgBceyk" },
 };
 
 const JSON_LD = {
