@@ -6,7 +6,7 @@ import { analyzeImageFile, analyzeVideoFile } from "../lib/pixels";
 import { buildReport, LEVELS } from "../lib/verdict";
 import FoldSend from "../components/FoldSend";
 import { LOGO } from "../lib/logo";
-import { T, FEATURES_HI, STEPS_HI, FAQS_HI, LEVELS_HI, CONF_HI } from "../lib/i18n";
+import { T, FEATURES_HI, STEPS_HI, FAQS_HI, LEVELS_HI, CONF_HI, SHOT, GUIDE } from "../lib/i18n";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 const HISTORY_KEY = "spitejom-history-v1";
@@ -15,24 +15,28 @@ const fmt = (n) =>
 const num = (v, d = 2) => (typeof v === "number" && isFinite(v) ? v.toFixed(d) : "—");
 
 const FEATURES = [
-  ["Metadata scan", "Reads embedded data for AI tool names like Midjourney, DALL·E, ComfyUI and more.", "M4 7h16M4 12h16M4 17h10"],
-  ["C2PA + IPTC labels", "Detects Content Credentials and the IPTC “AI-generated” digital source label.", "M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3z"],
-  ["Camera grain", "Measures sensor-like noise. Real cameras leave grain; AI images are often too smooth.", "M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01"],
-  ["FFT pattern map", "A frequency analysis hunts for repeating patterns left by AI upscaling.", "M4 18V9M9 18V5M14 18v-8M19 18V7"],
-  ["ELA edit map", "Error-level analysis shows areas that compress differently — a sign of editing.", "M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7h-7zM4 13h7v7H4z"],
-  ["Video frame check", "Samples 6 frames and compares grain steadiness across the clip.", "M4 6h13v12H4zM17 10l4-2v8l-4-2"],
-  ["AI model check", "A small open-source detection model runs in your browser. Strong on fully AI-generated images; weak on light AI edits of real photos, and the report says so.", "M12 3a5 5 0 015 5c2 .6 3 2 3 4a5 5 0 01-5 5h-6a5 5 0 01-5-5c0-2 1-3.4 3-4a5 5 0 015-5z"],
+  ["Hidden file data", "Every file carries hidden information about where it came from. We read it and look for AI tool names like Midjourney, DALL·E or ComfyUI. If the file itself names an AI tool, that is the strongest evidence there is.", "M4 7h16M4 12h16M4 17h10"],
+  ["Official AI labels", "Some AI tools stamp their images with an official “AI-generated” label (C2PA Content Credentials or the IPTC label). We check for that stamp. No stamp does not mean the photo is real — most tools do not add one.", "M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3z"],
+  ["Camera grain", "Real cameras leave tiny random grain in every photo. We measure it. AI images are often too smooth, or the grain is spread too evenly.", "M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01"],
+  ["Repeating pattern map", "When AI builds or enlarges an image, it can leave a regular repeating pattern in the pixels. This map makes that pattern visible.", "M4 18V9M9 18V5M14 18v-8M19 18V7"],
+  ["Edit map", "If part of a photo was edited or pasted in, that part often compresses differently from the rest. This map highlights those areas. Normal edits show up too, so read it with the other checks.", "M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7h-7zM4 13h7v7H4z"],
+  ["Video frame check", "For videos we sample 6 frames and compare them. Real video grain stays steady; AI video often flickers between frames.", "M4 6h13v12H4zM17 10l4-2v8l-4-2"],
+  ["AI model check", "A small open-source detection model runs inside your browser and gives its own opinion. It is strong on fully AI-generated images and weak on light AI edits of real photos — and the report says so honestly.", "M12 3a5 5 0 015 5c2 .6 3 2 3 4a5 5 0 01-5 5h-6a5 5 0 01-5-5c0-2 1-3.4 3-4a5 5 0 015-5z"],
+  ["Screenshot & forward check", "Got a WhatsApp forward? Choose this check and we also read the words inside the screenshot — old dates, “forward to everyone” pressure, prize bait, suspicious links — then tell you clearly: forward it, or do not.", "M4 5h16v11H8l-4 4V5zM8 9h8M8 12h5"],
+  ["Share card, Hindi & offline", "Turn your result into a ready-to-share picture for WhatsApp. The whole site works in Hindi too, and after the first visit it opens without internet. An Android app is available for download.", "M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"],
 ];
 const STEPS = [
-  ["1", "Drop your file", "Drag it in, tap to choose, or paste with Ctrl+V. Photo or video, both work."],
-  ["2", "Press Check file", "The paper plane folds, flies, and the analysis runs right here in your browser."],
-  ["3", "Read the verdict", "A score, plain-language reasons, pixel maps and a shareable report."],
+  ["1", "Choose a check, drop your file", "Photo/video check, or screenshot/forward check. Then drag the file in, tap to choose it, or paste with Ctrl+V."],
+  ["2", "Press Check file", "The paper plane folds and flies, and every check runs right here in your browser. Nothing is uploaded."],
+  ["3", "Read the verdict", "A score from 0 to 100, every reason in plain words, and clear advice on what to do next."],
 ];
 const FAQS = [
   ["Is my file uploaded anywhere?", "No. Every check — metadata, pixels, the AI model, verdict — runs locally in your browser tab. The AI model itself (about 23 MB) downloads once on your first check and is then kept in your browser; your photo or video never leaves the device. Close the tab and the file is gone. Only a small summary (file name, score, date) is kept in your browser's local history, and you can clear it any time."],
   ["Can ChiefJaggu prove a photo is real?", "No tool can. Metadata can be stripped or forged, and screenshots or forwarded copies lose most clues. ChiefJaggu shows you the evidence it found and says how confident it is — treat “Likely real” as a good sign, never a guarantee."],
   ["Why does a real photo sometimes score as AI?", "Heavy filters, beauty mode, aggressive compression or AI upscaling of a real photo can all remove camera grain and add artificial patterns. That is why the report lists every check separately instead of only giving a number."],
   ["Which files work best?", "Original files straight from a camera, phone or generator. JPG, PNG and WebP photos, and MP4, MOV or WebM videos. Images under 256 × 256 pixels skip the pixel checks."],
+  ["What can the screenshot check tell me — and what can it not?", "It reads the words inside the screenshot and looks for warning signs: old dates, “forward to everyone” pressure, prize or freebie bait, suspicious links, and big claims with no source named. Combined with the photo's AI score, it gives clear advice on whether to forward it. It cannot tell you whether a news claim is true or false, and it cannot know when a message was first sent. For that, search the claim on a trusted news source."],
+  ["What does the score mean?", "The score runs from 0 to 100. A low score means more signs of a real camera photo; a high score means more signs of AI. A middle score (40–59) means the file does not give enough clues either way — very common with screenshots and forwarded files. The score summarises the evidence; it is never a guarantee."],
 ];
 
 function useCountUp(target, active) {
@@ -58,12 +62,17 @@ export default function Home() {
   const [picked, setPicked] = useState(null), [res, setRes] = useState(null), [terrain, setTerrain] = useState(null);
   const [filter, setFilter] = useState("all"), [lightbox, setLightbox] = useState(null);
   const [history, setHistory] = useState([]), [toast, setToast] = useState(""), [dims, setDims] = useState(null);
-  const busy = step > 0 && step < 5;
   const [modelStatus, setModelStatus] = useState("");
   const [lang, setLang] = useState("en");
   const [installEvt, setInstallEvt] = useState(null);
+  const [mode, setMode] = useState("photo");
+  const [shotStatus, setShotStatus] = useState("");
+  const totalSteps = mode === "shot" ? 5 : 4;
+  const busy = step > 0 && step <= totalSteps;
   const [platform, setPlatform] = useState(null);
   const t = T[lang];
+  const sh = SHOT[lang];
+  const guide = GUIDE[lang];
   const features = lang === "hi" ? FEATURES_HI : FEATURES;
   const steps = lang === "hi" ? STEPS_HI : STEPS;
   const faqs = lang === "hi" ? FAQS_HI : FAQS;
@@ -113,6 +122,11 @@ export default function Home() {
   const acceptFile = useCallback((file) => {
     if (!file) return;
     setError(""); setRes(null); setTerrain(null); setStep(0); setDims(null);
+    if (mode === "shot" && !file.type.startsWith("image/")) {
+      setPicked(null); fileRef.current = null;
+      setError(lang === "hi" ? "स्क्रीनशॉट जाँच के लिए फ़ोटो डालो — वीडियो के लिए फ़ोटो/वीडियो जाँच चुनो।" : "The screenshot check needs a photo. For a video, choose the photo / video check.");
+      return;
+    }
     if (!/^(image|video)\//.test(file.type)) {
       setPicked(null); fileRef.current = null;
       setError(`“${file.name}” isn't a photo or video. Try a JPG, PNG, WebP, MP4, MOV or WebM file.`);
@@ -124,7 +138,7 @@ export default function Home() {
       if (old) URL.revokeObjectURL(old.url);
       return { url: URL.createObjectURL(file), video: file.type.startsWith("video/"), name: file.name, size: file.size, type: file.type };
     });
-  }, []);
+  }, [mode, lang]);
 
   useEffect(() => {
     const onPaste = (e) => {
@@ -172,19 +186,36 @@ export default function Home() {
         model = { error: true }; // fall back to metadata + pixel checks
       }
       setModelStatus("");
-      setStep(4);
+      let shotText = null, ocrError = false;
+      if (mode === "shot" && !isVideo) {
+        setStep(4);
+        try {
+          const { readScreenshotText } = await import("../lib/screenshot");
+          const ocr = await readScreenshotText(file, (pct) => {
+            setShotStatus(pct < 0 ? sh.progressReadDl : `${sh.progressRead}… ${pct}%`);
+          });
+          shotText = ocr.text;
+        } catch { ocrError = true; }
+        setShotStatus("");
+      }
+      setStep(totalSteps);
       await new Promise((r) => setTimeout(r, 350));
       const report = buildReport(meta, px, isVideo, model);
-      const result = { report, px, facts: meta.facts, video: isVideo, at: Date.now() };
+      let shot = null;
+      if (mode === "shot" && !isVideo) {
+        const { analyzeForward } = await import("../lib/screenshot");
+        shot = { ...analyzeForward(shotText || "", report), ocrError };
+      }
+      const result = { report, px, facts: meta.facts, video: isVideo, at: Date.now(), shot };
       setRes(result);
       if (px) setTerrain(px.terrain);
-      setStep(5);
+      setStep(totalSteps + 1);
       const entry = {
         name: meta.facts.name, type: meta.facts.type, size: meta.facts.size,
         w: meta.facts.w, h: meta.facts.h, d: meta.facts.d, video: isVideo, at: result.at,
         score: report.score, levelId: report.level.id, label: report.level.label,
         text: report.level.text, confidence: report.confidence, count: report.count,
-        next: report.next, checks: report.checks,
+        next: report.next, checks: report.checks, shot,
       };
       setHistory((old) => {
         const nextHist = [entry, ...old].slice(0, 8);
@@ -208,8 +239,9 @@ export default function Home() {
       },
       px: null, video: entry.video, at: entry.at, fromHistory: true,
       facts: { name: entry.name, type: entry.type, size: entry.size, w: entry.w, h: entry.h, d: entry.d },
+      shot: entry.shot || null,
     });
-    setStep(5); setFilter("all");
+    setStep(6); setFilter("all");
     setTimeout(() => out.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
   }
 
@@ -227,11 +259,13 @@ export default function Home() {
       `Verdict: ${r.level.label} (AI score ${r.score}/100, confidence ${r.confidence}, ${r.count} checks)`,
       r.level.text, "",
       ...r.checks.map((c) => `${c.state === "flag" ? "[AI]" : c.state === "ok" ? "[Real]" : "[Neutral]"} ${c.title} — ${c.plain}`),
+      ...(res.shot ? ["", `Forward advice: ${SHOT.en.decisions[res.shot.decision][0]}`,
+        ...res.shot.reasons.map((x) => `- ${SHOT.en.reasons[x.id][0]}: ${SHOT.en.reasons[x.id][1].replace("{d}", x.detail)}`)] : []),
       "", `What to do next: ${r.next}`,
       "Checked locally in the browser with ChiefJaggu. Not a guarantee — metadata can be stripped or forged.",
     ];
     return lines.join("\n");
-  }, [r, f]);
+  }, [r, f, res]);
 
   async function copySummary() {
     try { await navigator.clipboard.writeText(summaryText); showToast("Report copied to clipboard"); }
@@ -239,7 +273,7 @@ export default function Home() {
   }
   function download(kind) {
     const body = kind === "json"
-      ? JSON.stringify({ file: f, verdict: r.level.label, score: r.score, confidence: r.confidence, checks: r.checks, next: r.next, checkedAt: new Date(res.at).toISOString() }, null, 2)
+      ? JSON.stringify({ file: f, verdict: r.level.label, score: r.score, confidence: r.confidence, checks: r.checks, forwardAdvice: res.shot || undefined, next: r.next, checkedAt: new Date(res.at).toISOString() }, null, 2)
       : summaryText;
     const url = URL.createObjectURL(new Blob([body], { type: kind === "json" ? "application/json" : "text/plain" }));
     const a = document.createElement("a");
@@ -322,10 +356,10 @@ export default function Home() {
               {t.chips.map((c) => <li key={c}>{c}</li>)}
             </ul>
             <div className="heroStats" aria-label="ChiefJaggu at a glance">
-              <div><strong>7</strong><span>{t.stats[0]}</span></div>
+              <div><strong>2</strong><span>{t.stats[0]}</span></div>
               <div><strong>0</strong><span>{t.stats[1]}</span></div>
               <div><strong>100%</strong><span>{t.stats[2]}</span></div>
-              <div><strong>~5s</strong><span>{t.stats[3]}</span></div>
+              <div><strong>EN + हिं</strong><span>{t.stats[3]}</span></div>
             </div>
             <ol className="miniSteps">
               {steps.map(([n, tt, d]) => (
@@ -335,6 +369,13 @@ export default function Home() {
           </div>
 
           <div className="uploadCard">
+            <div className="modeToggle" role="group" aria-label="Choose what to check">
+              <button type="button" className={mode === "photo" ? "on" : ""} disabled={busy}
+                onClick={() => setMode("photo")}>{sh.modePhoto}</button>
+              <button type="button" className={mode === "shot" ? "on" : ""} disabled={busy}
+                onClick={() => { setMode("shot"); if (picked?.video) clearFile(); }}>{sh.modeShot}</button>
+            </div>
+            <p className="modeSub">{mode === "shot" ? sh.modeShotSub : sh.modePhotoSub}</p>
             <div
               className={`drop ${drag ? "over" : ""} ${picked ? "hasFile" : ""}`}
               role="button" tabIndex={0}
@@ -362,19 +403,20 @@ export default function Home() {
                   <span className="dropIcon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
                   </span>
-                  <p className="big">{drag ? t.dropDrag : t.dropBig}</p>
-                  <p className="sub">{t.dropSub1}<br />{t.dropSub2}</p>
+                  <p className="big">{drag ? t.dropDrag : mode === "shot" ? sh.dropBigShot : t.dropBig}</p>
+                  <p className="sub">{t.dropSub1}<br />{mode === "shot" ? sh.dropSubShot : t.dropSub2}</p>
                 </>
               )}
-              <input ref={input} type="file" accept="image/*,video/*" className="fileInput" aria-label="Choose a photo or video"
+              <input ref={input} type="file" accept={mode === "shot" ? "image/*" : "image/*,video/*"} className="fileInput" aria-label="Choose a photo or video"
                 onChange={(e) => { acceptFile(e.target.files[0]); e.target.value = ""; }} />
             </div>
 
             {step > 0 && (
               <ol className="progress" aria-label="Analysis progress">
-                {[t.progress[0], picked?.video ? t.progress[2] : t.progress[1], modelStatus || t.progress[3], t.progress[4]].map((label, i) => (
-                  <li key={i} className={step > i + 1 || step === 5 ? "done" : step === i + 1 ? "active" : ""}>
-                    <span className="pDot" aria-hidden="true">{step > i + 1 || step === 5 ? "✓" : i + 1}</span>{label}
+                {[t.progress[0], picked?.video ? t.progress[2] : t.progress[1], modelStatus || t.progress[3],
+                  ...(mode === "shot" ? [shotStatus || sh.progressRead] : []), t.progress[4]].map((label, i) => (
+                  <li key={i} className={step > i + 1 ? "done" : step === i + 1 ? "active" : ""}>
+                    <span className="pDot" aria-hidden="true">{step > i + 1 ? "✓" : i + 1}</span>{label}
                   </li>
                 ))}
               </ol>
@@ -429,6 +471,38 @@ export default function Home() {
       {r && (
         <section className="section results" ref={out} aria-live="polite">
           <p className="badge dark">{res.fromHistory ? t.savedReport : t.yourReport}</p>
+          {res.shot && (
+            <div className={`shotPanel ${res.shot.decision}`}>
+              <p className="shotKicker">{sh.title}</p>
+              <h2>{sh.decisions[res.shot.decision][0]}</h2>
+              <p className="shotLead">{sh.decisions[res.shot.decision][1]}</p>
+              {res.shot.ocrError && <p className="shotNote">{sh.ocrFail}</p>}
+              {!res.shot.ocrError && !res.shot.readable && <p className="shotNote">{sh.noText}</p>}
+              <h3>{sh.reasonsTitle}</h3>
+              <ul className="checkGrid shotReasons">
+                {res.shot.reasons.map((x) => (
+                  <li key={x.id} className={`checkCard ${x.state}`}>
+                    <span className="checkIcon" aria-hidden="true">{x.state === "flag" ? "!" : x.state === "ok" ? "✓" : "i"}</span>
+                    <div><strong>{sh.reasons[x.id][0]}</strong>
+                      <p>{sh.reasons[x.id][1].replace("{d}", x.detail)}</p></div>
+                  </li>
+                ))}
+              </ul>
+              {res.shot.readable && (
+                <details className="shotText">
+                  <summary>{sh.textTitle}</summary>
+                  <p className="shotNote">{sh.textNote}</p>
+                  <pre>{res.shot.text}</pre>
+                </details>
+              )}
+              <div className="canGrid">
+                <div><h4>✓ {lang === "hi" ? "यह कर सकती है" : "It can"}</h4>
+                  <ul>{sh.can.map((c) => <li key={c}>{c}</li>)}</ul></div>
+                <div><h4>✕ {lang === "hi" ? "यह नहीं कर सकती" : "It cannot"}</h4>
+                  <ul>{sh.cannot.map((c) => <li key={c}>{c}</li>)}</ul></div>
+              </div>
+            </div>
+          )}
           <div className="verdictRow">
             <div className="thumbCard">
               {picked && !res.fromHistory
@@ -545,6 +619,33 @@ export default function Home() {
               <h3>{tt}</h3><p>{d}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="section reveal" aria-label="Understand your result">
+        <p className="badge dark">{guide.badge}</p>
+        <h2 className="secTitle">{guide.title}</h2>
+        <p className="secSub">{guide.sub}</p>
+        <div className="bandGrid">
+          {guide.bands.map(([range, label, desc], i) => (
+            <article key={range} className={`bandCard band${i}`}>
+              <strong className="bandRange">{range}</strong>
+              <h3>{label}</h3><p>{desc}</p>
+            </article>
+          ))}
+        </div>
+        <div className="limitsCard">
+          <h3>{guide.confTitle}</h3>
+          <p>{guide.conf}</p>
+        </div>
+        <div className="limitsCard shotLimits">
+          <h3>{sh.canTitle}</h3>
+          <div className="canGrid">
+            <div><h4>✓ {lang === "hi" ? "यह कर सकती है" : "It can"}</h4>
+              <ul>{sh.can.map((c) => <li key={c}>{c}</li>)}</ul></div>
+            <div><h4>✕ {lang === "hi" ? "यह नहीं कर सकती" : "It cannot"}</h4>
+              <ul>{sh.cannot.map((c) => <li key={c}>{c}</li>)}</ul></div>
+          </div>
         </div>
       </section>
 

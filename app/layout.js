@@ -9,7 +9,7 @@ export const viewport = { themeColor: "#04180F" };
 
 const SITE = "https://chiefjaggu.mespark.in";
 const TITLE = "ChiefJaggu — AI Photo Detector | Photo Asli Hai Ya AI? Free Online Check";
-const DESC = "Free AI photo detector: check if a photo or video is AI-generated or real in seconds. Photo asli hai ya AI, Chief bata dega. 100% private — files never leave your device. Hindi + English.";
+const DESC = "Free AI photo detector: check if a photo or video is AI-generated or real, and check WhatsApp screenshots and forwards before you share them. Photo asli hai ya AI, Chief bata dega. 100% private — files never leave your device. Hindi + English.";
 
 export const metadata = {
   metadataBase: new URL(SITE),
@@ -17,7 +17,7 @@ export const metadata = {
   appleWebApp: { capable: true, title: "ChiefJaggu", statusBarStyle: "black-translucent" },
   title: TITLE,
   description: DESC,
-  keywords: ["AI photo detector", "AI image detector", "check if photo is AI", "AI generated photo check", "photo asli hai ya AI", "AI photo check online free", "deepfake photo detector", "AI video detector", "ChiefJaggu", "fake photo checker", "AI image checker Hindi"],
+  keywords: ["AI photo detector", "AI image detector", "check if photo is AI", "AI generated photo check", "photo asli hai ya AI", "AI photo check online free", "deepfake photo detector", "AI video detector", "ChiefJaggu", "fake photo checker", "AI image checker Hindi", "WhatsApp forward checker", "screenshot checker", "fake news screenshot check", "forward karna chahiye ya nahi"],
   authors: [{ name: "Spark", url: "https://mespark.in" }],
   creator: "Spark",
   alternates: { canonical: SITE },
@@ -43,7 +43,7 @@ const JSON_LD = {
   inLanguage: ["en", "hi"],
   offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
   author: { "@type": "Person", name: "Spark", url: "https://mespark.in", sameAs: ["https://instagram.com/mespark.py", "https://t.me/btwspark"] },
-  featureList: ["AI-generated photo detection", "AI video check", "Metadata and C2PA scan", "In-browser AI model", "Hindi and English", "Offline PWA", "Private, no uploads"],
+  featureList: ["AI-generated photo detection", "AI video check", "Screenshot and WhatsApp forward check with in-browser text reading", "Metadata and C2PA scan", "In-browser AI model", "Plain-language score guide", "Hindi and English", "Offline PWA", "Private, no uploads"],
 };
 
 export default function RootLayout({ children }) {

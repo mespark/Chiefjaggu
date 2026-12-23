@@ -6,7 +6,7 @@
 
 ### Photo asli hai ya AI? Chief bata dega. 🐒
 
-**Check whether a photo or video looks AI-generated or real-camera-made — entirely inside your browser. Your file is never uploaded.**
+**Check whether a photo or video looks AI-generated or real-camera-made — and whether a WhatsApp screenshot or forward is safe to share — entirely inside your browser. Your file is never uploaded.**
 
 [![Live Website](https://img.shields.io/badge/%F0%9F%8C%90_Live-chiefjaggu.mespark.in-0A3527?style=for-the-badge)](https://chiefjaggu.mespark.in)
 [![License: MIT](https://img.shields.io/badge/License-MIT-D8FF7A?style=for-the-badge&labelColor=0A3527)](LICENSE)
@@ -28,7 +28,9 @@ Drop a file, press **Check file**, and you get a score out of 100, a clear verdi
 
 ## ✨ Features
 
-- 🔍 **7 evidence checks** — AI-tool metadata, C2PA Content Credentials, IPTC AI labels, camera/device data, camera grain, FFT pattern map, and ELA edit map
+- 🔍 **Evidence checks** — AI-tool metadata, C2PA Content Credentials, IPTC AI labels, camera/device data, camera grain, repeating-pattern map, and edit map, each explained in plain words
+- 📲 **Screenshot & forward check** — drop a WhatsApp forward or news screenshot: ChiefJaggu reads the words inside it in your browser (OCR, English + Hindi, nothing uploaded), spots warning signs — old dates, "forward to everyone" pressure, prize bait, suspicious links, claims with no source — and combines them with the photo's AI score into clear advice: **do not forward yet / cannot confirm / no warning signs found**. It cannot prove a news claim true or false, and the site says so plainly
+- 🧭 **Score guide** — what every score band (0–24 … 75–100) and the confidence level mean, written for people with no technical background
 - 🤖 **In-browser AI model** — a small open-source detection model ([CommunityForensics](https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT), MIT) runs on your device, lazy-loaded once and cached
 - 🎬 **Photo + video** — JPG, PNG, WebP photos and MP4, MOV, WebM videos (video frames are sampled and compared)
 - 📊 **Plain-language report** — score, verdict, per-check reasons, pixel maps, copy/download/share
