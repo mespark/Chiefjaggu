@@ -62,6 +62,7 @@ export default function Home() {
   const [modelStatus, setModelStatus] = useState("");
   const [lang, setLang] = useState("en");
   const [installEvt, setInstallEvt] = useState(null);
+  const [platform, setPlatform] = useState(null);
   const t = T[lang];
   const features = lang === "hi" ? FEATURES_HI : FEATURES;
   const steps = lang === "hi" ? STEPS_HI : STEPS;
@@ -69,6 +70,15 @@ export default function Home() {
   const scoreShown = useCountUp(res?.report.score ?? 0, !!res);
 
   useEffect(() => {
+    // Android visitors get the real APK as the primary action; desktop keeps
+    // the PWA install prompt and iPhone keeps the Add to Home Screen hint.
+    // Inside the wrapper app (WebView) or an installed PWA, show neither.
+    const ua = navigator.userAgent || "";
+    setPlatform({
+      android: /Android/i.test(ua),
+      ios: /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+      inApp: /;\s*wv[;)]/.test(ua) || matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
+    });
     try { setHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]")); } catch { setHistory([]); }
     try { const saved = localStorage.getItem("chiefjaggu-lang"); if (saved === "hi" || saved === "en") setLang(saved); } catch {}
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
@@ -289,7 +299,14 @@ export default function Home() {
           <p className="brand"><img className="brandLogo" src={LOGO} alt="" width="38" height="38" />ChiefJaggu</p>
           <div className="topActions">
           <p className="privacyPill">{t.privacyPill}</p>
-          {installEvt && <button type="button" className="installBtn" onClick={installApp}>{t.install}</button>}
+          {platform && !platform.inApp && platform.android ? (
+            <div className="installWrap">
+              <a className="installBtn" href="/download/apk" download="ChiefJaggu.apk">{t.downloadApp}</a>
+              <p className="installNote">{t.apkNote}</p>
+            </div>
+          ) : platform && !platform.inApp && installEvt ? (
+            <button type="button" className="installBtn" onClick={installApp}>{t.install}</button>
+          ) : null}
           <div className="langToggle" role="group" aria-label="Language / भाषा">
             <button type="button" className={lang === "en" ? "on" : ""} onClick={() => switchLang("en")}>EN</button>
             <button type="button" className={lang === "hi" ? "on" : ""} onClick={() => switchLang("hi")}>हिं</button>
@@ -558,7 +575,7 @@ export default function Home() {
       <footer className="footer">
         <p className="brand"><img className="brandLogo" src={LOGO} alt="" width="38" height="38" />ChiefJaggu</p>
         <p>{t.footer}</p>
-        <p className="iosHint">{t.iosHint}</p>
+        {platform?.ios && !platform.inApp && <p className="iosHint">{t.iosHint}</p>}
         <p className="madeBy">Made by <a href="https://mespark.in" target="_blank" rel="noopener noreferrer">Spark</a></p>
       </footer>
 

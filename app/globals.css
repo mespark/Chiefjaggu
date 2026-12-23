@@ -252,7 +252,9 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
 .langToggle{display:flex;border:1px solid rgba(140,216,182,.45);border-radius:999px;overflow:hidden;background:rgba(140,216,182,.08)}
 .langToggle button{border:0;background:transparent;color:var(--mint);font-weight:700;font-size:.85rem;padding:7px 14px;cursor:pointer}
 .langToggle button.on{background:var(--amber);color:var(--navy)}
-.installBtn{border:1px solid rgba(216,255,122,.7);background:rgba(184,241,53,.16);color:#D8FF7A;font-weight:700;font-size:.85rem;padding:7px 16px;border-radius:999px;cursor:pointer}
+.installBtn{display:inline-block;text-decoration:none;border:1px solid rgba(216,255,122,.7);background:rgba(184,241,53,.16);color:#D8FF7A;font-weight:700;font-size:.85rem;padding:7px 16px;border-radius:999px;cursor:pointer}
 .installBtn:hover{background:rgba(184,241,53,.3)}
+.installWrap{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.installNote{margin:0;max-width:270px;text-align:right;font-size:.72rem;line-height:1.35;color:#7FA38C}
 .iosHint{font-size:.85rem;color:#7FA38C}
-@media(max-width:640px){.topbar{flex-wrap:wrap}.privacyPill{display:none}}
+@media(max-width:640px){.topbar{flex-wrap:wrap}.privacyPill{display:none}.installNote{max-width:230px}}
