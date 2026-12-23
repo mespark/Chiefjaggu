@@ -1,7 +1,7 @@
 // ChiefJaggu service worker — offline app shell (like an installed app).
 // First visit must be online; after that the site opens offline.
 // The AI model itself is cached separately by lib/model.js (Cache Storage).
-const VERSION = "chiefjaggu-v2";
+const VERSION = "chiefjaggu-v3";
 const SHELL = VERSION + "-shell";
 const RUNTIME = VERSION + "-runtime";
 const PRECACHE = ["/", "/icon.svg", "/manifest.webmanifest"];

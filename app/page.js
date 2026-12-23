@@ -58,6 +58,52 @@ function useCountUp(target, active) {
   return v;
 }
 
+// One card at a time, slide left for the next (Spark's request — stacked
+// sections made the page very long). Native scroll-snap keeps the swipe
+// smooth on phones; arrows/dots cover desktop. Used by features, recent
+// checks, score bands, steps and FAQs so every section slides the same way.
+function CardSlider({ count, ariaLabel, prevLabel, nextLabel, chooseLabel, hint, itemLabels = [], trackClass = "", children }) {
+  const track = useRef(null);
+  const [idx, setIdx] = useState(0);
+  const step = () => {
+    const el = track.current, card = el?.firstElementChild;
+    if (!el || !card) return 0;
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 18;
+    return card.offsetWidth + gap;
+  };
+  useEffect(() => { setIdx((i) => Math.min(i, Math.max(0, count - 1))); }, [count]);
+  const onScroll = () => {
+    const el = track.current, s = step();
+    if (el && s) setIdx(Math.min(count - 1, Math.max(0, Math.round(el.scrollLeft / s))));
+  };
+  const slide = (dir) => { const el = track.current, s = step(); if (el && s) el.scrollBy({ left: dir * s, behavior: "smooth" }); };
+  const go = (i) => { const el = track.current, s = step(); if (el && s) el.scrollTo({ left: i * s, behavior: "smooth" }); };
+  return (
+    <div className="sliderWrap">
+      <div className={`sliderTrack ${trackClass}`} ref={track} onScroll={onScroll} role="region" aria-label={ariaLabel}>
+        {children}
+      </div>
+      {count > 1 && (
+        <>
+          <div className="sliderControls">
+            <button type="button" className="sliderBtn" onClick={() => slide(-1)} disabled={idx === 0} aria-label={prevLabel}>←</button>
+            <div className="sliderDots" role="tablist" aria-label={chooseLabel}>
+              {Array.from({ length: count }, (_, i) => (
+                <button key={i} type="button" role="tab" aria-selected={idx === i}
+                  className={idx === i ? "sliderDot on" : "sliderDot"} onClick={() => go(i)}
+                  aria-label={itemLabels[i] ? `${i + 1}: ${itemLabels[i]}` : `${i + 1} / ${count}`} />
+              ))}
+            </div>
+            <span className="sliderCount" aria-hidden="true">{idx + 1} / {count}</span>
+            <button type="button" className="sliderBtn" onClick={() => slide(1)} disabled={idx === count - 1} aria-label={nextLabel}>→</button>
+          </div>
+          <p className="sliderHint">{hint}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Home() {
   const input = useRef(null), out = useRef(null), fileRef = useRef(null);
   const [drag, setDrag] = useState(false), [step, setStep] = useState(0), [error, setError] = useState("");
@@ -69,8 +115,6 @@ export default function Home() {
   const [installEvt, setInstallEvt] = useState(null);
   const [mode, setMode] = useState("photo");
   const [shotStatus, setShotStatus] = useState("");
-  const featTrack = useRef(null);
-  const [featIdx, setFeatIdx] = useState(0);
   const totalSteps = mode === "shot" ? 5 : 4;
   const busy = step > 0 && step <= totalSteps;
   const [platform, setPlatform] = useState(null);
@@ -81,6 +125,16 @@ export default function Home() {
   const steps = lang === "hi" ? STEPS_HI : STEPS;
   const faqs = lang === "hi" ? FAQS_HI : FAQS;
   const scoreShown = useCountUp(res?.report.score ?? 0, !!res);
+  // Slider labels in the current language: sliderText("feature", "सुविधा")
+  const sliderText = (en, hi) => lang === "hi" ? {
+    ariaLabel: `${hi} — अगला देखने के लिए स्लाइड करो`,
+    prevLabel: `पिछला ${hi}`, nextLabel: `अगला ${hi}`, chooseLabel: `${hi} चुनो`,
+    hint: `अगला देखने के लिए कार्ड को बाईं ओर स्लाइड करो`,
+  } : {
+    ariaLabel: `${en} — slide sideways for the next one`,
+    prevLabel: `Previous ${en}`, nextLabel: `Next ${en}`, chooseLabel: `Choose a ${en}`,
+    hint: `Slide the card left to see the next ${en}`,
+  };
 
   useEffect(() => {
     // Android visitors get the real APK as the primary action; desktop keeps
@@ -116,24 +170,6 @@ export default function Home() {
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(""), 2600); };
 
-  // Feature slider: one card at a time, swipe/scroll sideways for the next.
-  const featStep = () => {
-    const el = featTrack.current, card = el?.querySelector(".featureCard");
-    return card ? card.offsetWidth + 18 : 0; // card width + gap
-  };
-  const onFeatScroll = () => {
-    const el = featTrack.current, step = featStep();
-    if (!el || !step) return;
-    setFeatIdx(Math.min(features.length - 1, Math.max(0, Math.round(el.scrollLeft / step))));
-  };
-  const slideFeat = (dir) => {
-    const el = featTrack.current, step = featStep();
-    if (el && step) el.scrollBy({ left: dir * step, behavior: "smooth" });
-  };
-  const goFeat = (i) => {
-    const el = featTrack.current, step = featStep();
-    if (el && step) el.scrollTo({ left: i * step, behavior: "smooth" });
-  };
   const switchLang = (l) => { setLang(l); try { localStorage.setItem("chiefjaggu-lang", l); } catch {} };
   async function installApp() {
     if (!installEvt) return;
@@ -482,18 +518,19 @@ export default function Home() {
             <button type="button" className="ghostBtn dark" onClick={clearHistory}>{t.clearHistory}</button>
           </div>
           <p className="secSub">{t.recentSub}</p>
-          <ul className="historyList">
+          <CardSlider count={history.length} trackClass="historyList"
+            {...sliderText("recent check", "हाल की जाँच")} itemLabels={history.map((h) => h.name)}>
             {history.map((h, i) => (
-              <li key={h.at + "-" + i}>
+              <div key={h.at + "-" + i} className="historySlide">
                 <button type="button" className="historyItem" onClick={() => openHistory(h)}>
                   <span className={`scoreDot ${h.score >= 60 ? "ai" : h.score <= 39 ? "real" : "mid"}`}>{h.score}</span>
                   <span className="hMeta"><strong title={h.name}>{h.name}</strong>
                     <small>{lang === "hi" && LEVELS_HI[h.levelId] ? LEVELS_HI[h.levelId].label : h.label} · {new Date(h.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</small></span>
                   <span className="hArrow" aria-hidden="true">→</span>
                 </button>
-              </li>
+              </div>
             ))}
-          </ul>
+          </CardSlider>
         </section>
       )}
 
@@ -639,8 +676,8 @@ export default function Home() {
         <p className="badge dark">{t.featBadge}</p>
         <h2 className="secTitle">{t.featTitle}</h2>
         <p className="secSub">{t.featSub}</p>
-        <div className="featureGrid" ref={featTrack} onScroll={onFeatScroll}
-          role="region" aria-label={lang === "hi" ? "सुविधाएँ — अगली देखने के लिए स्लाइड करो" : "Features — slide sideways for the next one"}>
+        <CardSlider count={features.length} trackClass="featureGrid"
+          {...sliderText("feature", "सुविधा")} itemLabels={features.map(([tt]) => tt)}>
           {features.map(([tt, d, path], i) => (
             <article key={tt} className="featureCard" aria-label={`${i + 1} / ${features.length}: ${tt}`}>
               <span className="featureIcon" aria-hidden="true">
@@ -649,36 +686,22 @@ export default function Home() {
               <h3>{tt}</h3><p>{d}</p>
             </article>
           ))}
-        </div>
-        <div className="sliderControls">
-          <button type="button" className="sliderBtn" onClick={() => slideFeat(-1)} disabled={featIdx === 0}
-            aria-label={lang === "hi" ? "पिछली सुविधा" : "Previous feature"}>←</button>
-          <div className="sliderDots" role="tablist" aria-label={lang === "hi" ? "सुविधा चुनो" : "Choose a feature"}>
-            {features.map(([tt], i) => (
-              <button key={tt} type="button" role="tab" aria-selected={featIdx === i}
-                className={featIdx === i ? "sliderDot on" : "sliderDot"} onClick={() => goFeat(i)}
-                aria-label={`${i + 1}: ${tt}`} />
-            ))}
-          </div>
-          <span className="sliderCount" aria-hidden="true">{featIdx + 1} / {features.length}</span>
-          <button type="button" className="sliderBtn" onClick={() => slideFeat(1)} disabled={featIdx === features.length - 1}
-            aria-label={lang === "hi" ? "अगली सुविधा" : "Next feature"}>→</button>
-        </div>
-        <p className="sliderHint">{lang === "hi" ? "अगली सुविधा देखने के लिए कार्ड को बाईं ओर स्लाइड करो" : "Slide the card left to see the next feature"}</p>
+        </CardSlider>
       </section>
 
       <section className="section reveal" aria-label="Understand your result">
         <p className="badge dark">{guide.badge}</p>
         <h2 className="secTitle">{guide.title}</h2>
         <p className="secSub">{guide.sub}</p>
-        <div className="bandGrid">
+        <CardSlider count={guide.bands.length} trackClass="bandGrid"
+          {...sliderText("score band", "स्कोर श्रेणी")} itemLabels={guide.bands.map(([range, label]) => `${range} ${label}`)}>
           {guide.bands.map(([range, label, desc], i) => (
             <article key={range} className={`bandCard band${i}`}>
               <strong className="bandRange">{range}</strong>
               <h3>{label}</h3><p>{desc}</p>
             </article>
           ))}
-        </div>
+        </CardSlider>
         <div className="limitsCard">
           <h3>{guide.confTitle}</h3>
           <p>{guide.conf}</p>
@@ -697,25 +720,27 @@ export default function Home() {
       <section className="section reveal" aria-label="How it works">
         <p className="badge dark">{t.howBadge}</p>
         <h2 className="secTitle">{t.howTitle}</h2>
-        <ol className="howGrid">
+        <CardSlider count={steps.length} trackClass="howGrid"
+          {...sliderText("step", "कदम")} itemLabels={steps.map(([, tt]) => tt)}>
           {steps.map(([n, tt, d]) => (
-            <li key={n} className="howCard tilt"><span className="howNum">{n}</span><h3>{tt}</h3><p>{d}</p></li>
+            <article key={n} className="howCard"><span className="howNum">{n}</span><h3>{tt}</h3><p>{d}</p></article>
           ))}
-        </ol>
+        </CardSlider>
         <div className="limitsCard">
           <h3>{t.limitsTitle}</h3>
           <p>{t.limits}</p>
         </div>
       </section>
 
-      <section className="section reveal" aria-label="Questions">
+      <section className="section reveal faqSec" aria-label="Questions">
         <p className="badge dark">{t.faqBadge}</p>
         <h2 className="secTitle">{t.faqTitle}</h2>
-        <div className="faqList">
+        <CardSlider count={faqs.length} trackClass="faqList"
+          {...sliderText("question", "सवाल")} itemLabels={faqs.map(([q]) => q)}>
           {faqs.map(([q, a]) => (
             <details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>
           ))}
-        </div>
+        </CardSlider>
       </section>
 
       <footer className="footer">

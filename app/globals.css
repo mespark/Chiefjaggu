@@ -86,7 +86,8 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.025em}
 .reveal.in{opacity:1;transform:none}
 
 /* history */
-.historyList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.historySlide{flex:0 0 min(540px,88%);scroll-snap-align:start}
+.historyItem{height:100%}
 .historyItem{width:100%;display:flex;align-items:center;gap:16px;text-align:left;background:#fff;border:1px solid var(--line);
   border-radius:16px;padding:14px 18px;transition:transform .16s,box-shadow .16s,border-color .16s}
 .historyItem:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(8,38,24,.1);border-color:#B9CFA8}
@@ -160,12 +161,14 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
 .factsGrid dd{margin:3px 0 0;font-weight:600;overflow-wrap:anywhere}
 
 /* ---------- features / how / faq ---------- */
-/* Feature slider: one card at a time, slide left for the next (Spark's
-   request — the stacked grid made the page very long). Native scroll-snap
-   keeps the swipe smooth on phones; arrows/dots cover desktop. */
-.featureGrid{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 2px 20px;margin:0 -2px}
-.featureGrid::-webkit-scrollbar{display:none}
+/* Card sliders: one card at a time, slide left for the next (Spark's
+   request — stacked sections made the page very long). Native scroll-snap
+   keeps the swipe smooth on phones; arrows/dots cover desktop. Shared by
+   features, recent checks, score bands, steps and FAQs. */
+.sliderWrap{margin-bottom:24px}
+.sliderTrack{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 2px 20px;margin:0 -2px;align-items:stretch}
+.sliderTrack::-webkit-scrollbar{display:none}
 .featureCard{flex:0 0 min(540px,88%);scroll-snap-align:start;background:#fff;border:1px solid var(--line);
   border-radius:var(--radius);padding:24px;box-shadow:0 10px 26px rgba(8,38,24,.07)}
 .sliderControls{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:4px}
@@ -179,15 +182,15 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
 .sliderDot.on{width:26px;background:var(--navy2)}
 .sliderCount{flex:none;color:var(--muted);font-weight:600;font-size:.9rem;min-width:44px;text-align:center}
 .sliderHint{margin:10px 0 0;color:var(--muted);font-size:.9rem;text-align:center}
-@media(prefers-reduced-motion:reduce){.featureGrid{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.sliderTrack{scroll-behavior:auto}}
 .featureIcon{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:14px;color:#3E6210;
   background:rgba(184,241,53,.18);border:1px solid rgba(140,230,120,.4);margin-bottom:14px}
 .featureIcon svg{width:24px;height:24px}
 .featureCard h3{margin:0 0 6px;font-size:1.15rem}
 .featureCard p{margin:0;color:var(--muted);font-size:.95rem}
-.howGrid{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.howCard{flex:0 0 min(480px,88%);scroll-snap-align:start}
 .howCard{background:linear-gradient(160deg,var(--navy2),var(--navy));color:var(--ice);border-radius:var(--radius);padding:26px;transition:transform .18s}
-.howCard:hover{transform:translateY(-4px)}
+
 .howNum{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;font-weight:800;color:var(--navy);
   background:linear-gradient(140deg,var(--amber),#57E6A8);margin-bottom:14px}
 .howCard h3{margin:0 0 6px;font-size:1.2rem}
@@ -195,7 +198,7 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
 .limitsCard{background:var(--ice);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px}
 .limitsCard h3{margin:0 0 8px;font-size:1.2rem}
 .limitsCard p{margin:0;color:#24382D;max-width:78ch}
-.faqList{display:grid;gap:12px;padding-bottom:72px}
+.faq{flex:0 0 min(560px,88%);scroll-snap-align:start;align-self:flex-start}
 .faq{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 22px;transition:border-color .16s}
 .faq[open]{border-color:#B9CFA8}
 .faq summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
@@ -301,7 +304,7 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
 .canGrid h4{margin:0 0 8px;font-size:1rem}
 .canGrid ul{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:6px;font-size:.95rem}
 .shotLimits{margin-top:20px}
-.bandGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.bandCard{flex:0 0 min(420px,88%);scroll-snap-align:start}
 .bandCard{background:#fff;border:1px solid var(--line);border-top:8px solid var(--line);border-radius:18px;padding:20px}
 .bandCard.band0{border-top-color:var(--real)}
 .bandCard.band1{border-top-color:#57B98A}
@@ -312,3 +315,5 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
 .bandCard h3{margin:4px 0 6px;font-size:1.08rem}
 .bandCard p{margin:0;color:var(--muted);font-size:.93rem}
 @media(max-width:640px){.canGrid{grid-template-columns:1fr}.shotPanel{padding:22px 18px}}
+
+.section.faqSec{padding-bottom:72px}
