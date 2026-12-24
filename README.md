@@ -77,8 +77,8 @@ The file never leaves your visitor's device, so there is no server to run and no
 ## 🛠️ Run it yourself
 
 ```bash
-git clone https://github.com/mespark/Jaggu.git
-cd Jaggu
+git clone https://github.com/mespark/chiefjaggu.git
+cd Chiefjaggu
 npm install
 npm run dev
 ```

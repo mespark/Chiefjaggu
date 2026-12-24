@@ -748,7 +748,7 @@ console.log(result.verdict); // "real" ... "ai"`}</pre>
           </ul>
           <h3>{lib.getTitle}</h3>
           <p>{lib.get}</p>
-          <a className="libLink" href="https://github.com/mespark/Jaggu/tree/main/library" target="_blank" rel="noopener noreferrer">{lib.link} →</a>
+          <a className="libLink" href="https://github.com/mespark/chiefjaggu/tree/main/library" target="_blank" rel="noopener noreferrer">{lib.link} →</a>
         </div>
       </section>
 

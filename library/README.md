@@ -37,8 +37,8 @@ The three signals are fused into one score (0–100) with a plain-language verdi
 > **Coming to npm soon.** Until the package is published, grab it from GitHub:
 
 ```bash
-git clone https://github.com/mespark/Jaggu.git
-npm install ./Jaggu/library
+git clone https://github.com/mespark/chiefjaggu.git
+npm install ./Chiefjaggu/library
 ```
 
 …or copy the `library/` folder of this repo into your project and import from it. Once published, it will simply be `npm install chiefjaggu`.
@@ -148,7 +148,7 @@ Then open `examples/index.html`, pick a photo, and watch the score come up. Or j
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome on [github.com/mespark/Jaggu](https://github.com/mespark/Jaggu). If you find a photo the library gets wrong, an issue with the file type and where it came from (camera / WhatsApp / screenshot) helps a lot — please don't attach anyone's private photos.
+Issues and pull requests are welcome on [github.com/mespark/chiefjaggu](https://github.com/mespark/chiefjaggu). If you find a photo the library gets wrong, an issue with the file type and where it came from (camera / WhatsApp / screenshot) helps a lot — please don't attach anyone's private photos.
 
 ## 📄 License
 
