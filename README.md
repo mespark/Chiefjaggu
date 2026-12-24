@@ -61,6 +61,19 @@ The model is **one clue among several**, never the whole verdict. Newest generat
 2. Press **Check file** and watch it fly ✈️
 3. Read the verdict, explore the checks, share the card
 
+## 📚 Use it in your own website (library)
+
+ChiefJaggu's detection engine is also a JavaScript library — the same metadata, pixel and in-browser AI-model checks, with one function:
+
+```js
+import { checkPhoto } from "chiefjaggu";
+
+const result = await checkPhoto(file);
+console.log(result.score, result.verdict); // 0-100, "real" ... "ai"
+```
+
+The file never leaves your visitor's device, so there is no server to run and no per-check cost. **Coming to npm soon** — until then, the library lives in the [`library/`](library/) folder of this repo (clone it and install that folder, or copy it into your project). Full guide, API and honest accuracy numbers: [`library/README.md`](library/README.md).
+
 ## 🛠️ Run it yourself
 
 ```bash
@@ -95,6 +108,7 @@ components/   FoldSend check button
 lib/          Metadata + pixel analysis, verdict scoring,
               AI model loader, Hindi translations, share card
 public/       Service worker (offline support)
+library/      chiefjaggu JavaScript library (same engine, for developers)
 ```
 
 ## 🤝 Contributing

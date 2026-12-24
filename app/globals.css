@@ -317,3 +317,17 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
 @media(max-width:640px){.canGrid{grid-template-columns:1fr}.shotPanel{padding:22px 18px}}
 
 .section.faqSec{padding-bottom:72px}
+
+/* ---------- developer library section ---------- */
+.libCard{background:linear-gradient(160deg,#0A3527,#04180F);color:var(--ice);border:1px solid #0A3527;
+  border-radius:24px;padding:30px}
+.libCard h3{margin:22px 0 8px;font-size:1.2rem;color:#fff}
+.libCard p{margin:0;color:#C4DEC9;max-width:72ch;line-height:1.6}
+.libCode{margin:0;background:rgba(0,0,0,.45);border:1px solid rgba(140,216,182,.35);border-radius:14px;
+  padding:18px 20px;overflow-x:auto;font-size:.92rem;line-height:1.65;color:#D8FF7A;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.libPoints{margin:20px 0 0;padding-left:20px;display:grid;gap:8px;color:#C4DEC9;line-height:1.55;max-width:72ch}
+.libLink{display:inline-block;margin-top:20px;border:1px solid rgba(216,255,122,.7);background:rgba(184,241,53,.16);
+  color:#D8FF7A;font-weight:700;font-size:.95rem;padding:10px 20px;border-radius:999px;text-decoration:none}
+.libLink:hover{background:rgba(184,241,53,.3)}
+@media(max-width:640px){.libCard{padding:22px 18px}.libCode{font-size:.82rem;padding:14px}}

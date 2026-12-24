@@ -5,7 +5,7 @@ import { analyzeImageFile, analyzeVideoFile } from "../lib/pixels";
 import { buildReport, LEVELS } from "../lib/verdict";
 import FoldSend from "../components/FoldSend";
 import { LOGO } from "../lib/logo";
-import { T, FEATURES_HI, STEPS_HI, FAQS_HI, LEVELS_HI, CONF_HI, SHOT, GUIDE } from "../lib/i18n";
+import { T, FEATURES_HI, STEPS_HI, FAQS_HI, LEVELS_HI, CONF_HI, SHOT, GUIDE, LIB } from "../lib/i18n";
 
 // Note: the old Three.js background scene is intentionally not mounted.
 // It was hidden by CSS (no animated background lines, per Spark) but still
@@ -121,6 +121,7 @@ export default function Home() {
   const t = T[lang];
   const sh = SHOT[lang];
   const guide = GUIDE[lang];
+  const lib = LIB[lang];
   const features = lang === "hi" ? FEATURES_HI : FEATURES;
   const steps = lang === "hi" ? STEPS_HI : STEPS;
   const faqs = lang === "hi" ? FAQS_HI : FAQS;
@@ -729,6 +730,25 @@ export default function Home() {
         <div className="limitsCard">
           <h3>{t.limitsTitle}</h3>
           <p>{t.limits}</p>
+        </div>
+      </section>
+
+      <section className="section reveal" aria-label="Developer library">
+        <p className="badge dark">{lib.badge}</p>
+        <h2 className="secTitle">{lib.title}</h2>
+        <p className="secSub">{lib.sub}</p>
+        <div className="libCard">
+          <pre className="libCode" aria-label="Code example">{`import { checkPhoto } from "chiefjaggu";
+
+const result = await checkPhoto(file);
+console.log(result.score);   // 0-100, higher = more likely AI
+console.log(result.verdict); // "real" ... "ai"`}</pre>
+          <ul className="libPoints">
+            {lib.points.map((p) => <li key={p}>{p}</li>)}
+          </ul>
+          <h3>{lib.getTitle}</h3>
+          <p>{lib.get}</p>
+          <a className="libLink" href="https://github.com/mespark/Jaggu/tree/main/library" target="_blank" rel="noopener noreferrer">{lib.link} →</a>
         </div>
       </section>
 
