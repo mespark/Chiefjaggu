@@ -34,14 +34,11 @@ The three signals are fused into one score (0–100) with a plain-language verdi
 
 ## 📦 Install
 
-> **Coming to npm soon.** Until the package is published, grab it from GitHub:
-
 ```bash
-git clone https://github.com/mespark/chiefjaggu.git
-npm install ./Chiefjaggu/library
+npm install chiefjaggu
 ```
 
-…or copy the `library/` folder of this repo into your project and import from it. Once published, it will simply be `npm install chiefjaggu`.
+Package page: [npmjs.com/package/chiefjaggu](https://www.npmjs.com/package/chiefjaggu). You can also grab it from GitHub ([mespark/chiefjaggu](https://github.com/mespark/chiefjaggu), `library/` folder) or copy that folder into your project and import from it.
 
 Works with any modern bundler (Vite, Next.js, webpack…). For a no-build page, see [`examples/index.html`](examples/index.html) — it uses an import map for `onnxruntime-web`.
 

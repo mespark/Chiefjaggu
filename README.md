@@ -72,7 +72,7 @@ const result = await checkPhoto(file);
 console.log(result.score, result.verdict); // 0-100, "real" ... "ai"
 ```
 
-The file never leaves your visitor's device, so there is no server to run and no per-check cost. **Coming to npm soon** — until then, the library lives in the [`library/`](library/) folder of this repo (clone it and install that folder, or copy it into your project). Full guide, API and honest accuracy numbers: [`library/README.md`](library/README.md).
+The file never leaves your visitor's device, so there is no server to run and no per-check cost. Install it from npm: `npm install chiefjaggu` — package page: [npmjs.com/package/chiefjaggu](https://www.npmjs.com/package/chiefjaggu). The source lives in the [`library/`](library/) folder of this repo. Full guide, API and honest accuracy numbers: [`library/README.md`](library/README.md).
 
 ## 🛠️ Run it yourself
 
