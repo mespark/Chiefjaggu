@@ -1,10 +1,10 @@
 // ChiefJaggu service worker — offline app shell (like an installed app).
 // First visit must be online; after that the site opens offline.
 // The AI model itself is cached separately by lib/model.js (Cache Storage).
-const VERSION = "chiefjaggu-v4";
+const VERSION = "chiefjaggu-v5";
 const SHELL = VERSION + "-shell";
 const RUNTIME = VERSION + "-runtime";
-const PRECACHE = ["/", "/icon.svg", "/manifest.webmanifest"];
+const PRECACHE = ["/", "/location", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -37,10 +37,11 @@ self.addEventListener("fetch", (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(SHELL).then((c) => c.put("/", copy)).catch(() => {});
+          caches.open(SHELL).then((c) => c.put(url.pathname, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match("/", { ignoreSearch: true }))
+        .catch(() => caches.match(url.pathname, { ignoreSearch: true })
+          .then((hit) => hit || caches.match("/", { ignoreSearch: true })))
     );
     return;
   }

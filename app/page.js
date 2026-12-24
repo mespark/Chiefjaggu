@@ -5,7 +5,7 @@ import { analyzeImageFile, analyzeVideoFile } from "../lib/pixels";
 import { buildReport, LEVELS } from "../lib/verdict";
 import FoldSend from "../components/FoldSend";
 import { LOGO } from "../lib/logo";
-import { T, FEATURES_HI, STEPS_HI, FAQS_HI, LEVELS_HI, CONF_HI, SHOT, GUIDE, LIB } from "../lib/i18n";
+import { T, FEATURES_HI, STEPS_HI, FAQS_HI, LEVELS_HI, CONF_HI, SHOT, GUIDE, LIB, LOC } from "../lib/i18n";
 
 // Note: the old Three.js background scene is intentionally not mounted.
 // It was hidden by CSS (no animated background lines, per Spark) but still
@@ -25,6 +25,7 @@ const FEATURES = [
   ["Video frame check", "For videos we sample 6 frames and compare them. Real video grain stays steady; AI video often flickers between frames.", "M4 6h13v12H4zM17 10l4-2v8l-4-2"],
   ["AI model check", "A small open-source detection model runs inside your browser and gives its own opinion. It is strong on fully AI-generated images and weak on light AI edits of real photos — and the report says so honestly.", "M12 3a5 5 0 015 5c2 .6 3 2 3 4a5 5 0 01-5 5h-6a5 5 0 01-5-5c0-2 1-3.4 3-4a5 5 0 015-5z"],
   ["Screenshot & forward check", "Got a WhatsApp forward? Choose this check and we also read the words inside the screenshot — old dates, “forward to everyone” pressure, prize bait, suspicious links — then tell you clearly: forward it, or do not.", "M4 5h16v11H8l-4 4V5zM8 9h8M8 12h5"],
+  ["Photo location check", "Where was this photo taken? Open the Photo Location Check and drop the file: ChiefJaggu reads the GPS coordinates, device model, date and camera settings hidden inside it and shows the place on a Google Map. Forwarded or screenshotted photos usually have this data removed — then it says so honestly instead of guessing.", "M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z"],
   ["Share card, Hindi & offline", "Turn your result into a ready-to-share picture for WhatsApp. The whole site works in Hindi too, and after the first visit it opens without internet. An Android app is available for download.", "M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"],
 ];
 const STEPS = [
@@ -420,8 +421,15 @@ export default function Home() {
             <ul className="chips" aria-label="What ChiefJaggu checks">
               {t.chips.map((c) => <li key={c}>{c}</li>)}
             </ul>
+            <a className="locBtn" href="/location">
+              <span className="locBtnIcon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z" /><circle cx="12" cy="10" r="2.6" /></svg>
+              </span>
+              <span className="locBtnText"><strong>{LOC[lang].homeBtn}</strong><small>{LOC[lang].homeBtnSub}</small></span>
+              <span className="locBtnArrow" aria-hidden="true">→</span>
+            </a>
             <div className="heroStats" aria-label="ChiefJaggu at a glance">
-              <div><strong>2</strong><span>{t.stats[0]}</span></div>
+              <div><strong>3</strong><span>{t.stats[0]}</span></div>
               <div><strong>0</strong><span>{t.stats[1]}</span></div>
               <div><strong>100%</strong><span>{t.stats[2]}</span></div>
               <div><strong>EN + हिं</strong><span>{t.stats[3]}</span></div>

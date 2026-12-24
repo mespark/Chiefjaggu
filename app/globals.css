@@ -331,3 +331,32 @@ figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:42ch}
   color:#D8FF7A;font-weight:700;font-size:.95rem;padding:10px 20px;border-radius:999px;text-decoration:none}
 .libLink:hover{background:rgba(184,241,53,.3)}
 @media(max-width:640px){.libCard{padding:22px 18px}.libCode{font-size:.82rem;padding:14px}}
+
+/* ---------- photo location check ---------- */
+.brandLink{color:inherit;text-decoration:none}
+.locHero{min-height:auto}
+.locBtn{display:flex;align-items:center;gap:14px;margin:0 0 34px;padding:16px 20px;border-radius:18px;
+  text-decoration:none;color:var(--navy);background:linear-gradient(140deg,var(--amber),#57E6A8);
+  box-shadow:0 16px 36px rgba(140,230,120,.35);animation:rise .7s .3s ease both;max-width:560px;
+  transition:transform .16s,box-shadow .16s}
+.locBtn:hover{transform:translateY(-2px);box-shadow:0 20px 42px rgba(140,230,120,.45)}
+.locBtn:active{transform:scale(.99)}
+.locBtnIcon{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;
+  background:rgba(4,24,15,.14)}
+.locBtnIcon svg{width:26px;height:26px}
+.locBtnText{display:grid;gap:1px;flex:1;min-width:0}
+.locBtnText strong{font-size:1.12rem;line-height:1.2}
+.locBtnText small{font-size:.9rem;color:rgba(4,24,15,.78);line-height:1.4}
+.locBtnArrow{flex:none;font-size:1.35rem;font-weight:800}
+.locResults{padding-top:56px}
+.locPanel{background:#fff;border:1px solid var(--line);border-top:8px solid var(--line);
+  border-radius:24px;padding:28px;box-shadow:0 16px 36px rgba(8,38,24,.08)}
+.locPanel.found{border-top-color:var(--real)}
+.locPanel.missing{border-top-color:#E08A00}
+.locCoords{font-size:clamp(1.6rem,4.6vw,2.6rem);line-height:1.1;margin:8px 0 10px;overflow-wrap:anywhere}
+.locStats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));max-width:640px}
+.locMap{width:100%;height:380px;border:1px solid var(--line);border-radius:18px;margin-top:22px;display:block;background:var(--ice)}
+.locDetailsTitle{font-size:1.5rem;margin:44px 0 16px}
+.locMissingValue{color:var(--muted);font-weight:500}
+.locHow{padding-bottom:72px}
+@media(max-width:640px){.locPanel{padding:22px 18px}.locMap{height:300px}.locBtn{padding:14px 16px}}
