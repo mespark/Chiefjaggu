@@ -62,6 +62,14 @@ The model is **one clue among several**, never the whole verdict. Newest generat
 2. Press **Check file** and watch it fly ✈️
 3. Read the verdict, explore the checks, share the card
 
+## 📱 Android app
+
+Prefer an app on your phone? Download the ChiefJaggu Android app:
+
+**[Download the Android app (APK)](https://chiefjaggu.mespark.in/download/apk)**
+
+It is a lightweight WebView app that opens the live website, so every website update appears in the app automatically — no reinstall needed. First launch needs internet (the detection model downloads once and is cached); after that it works offline too. Android may show an "unknown app" warning during install because the APK is downloaded directly instead of from the Play Store — that is expected.
+
 ## 📚 Use it in your own website (library)
 
 ChiefJaggu's detection engine is also a JavaScript library — the same metadata, pixel and in-browser AI-model checks, with one function:
