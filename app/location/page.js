@@ -89,13 +89,15 @@ export default function LocationPage() {
     [t.labels.size, picked ? fmtSize(picked.size) : null],
     [t.labels.dimensions, dims || (meta.width && meta.height ? `${meta.width} × ${meta.height}` : null)],
     ...(picked?.video ? [[t.labels.length, duration ? `${duration.toFixed(1)} s` : null]] : []),
+    [t.labels.make, meta.make || null],
+    [t.labels.model, meta.model || null],
     [t.labels.device, device || null],
     [t.labels.takenAt, fmtTaken(meta.takenAt)],
     [t.labels.aperture, meta.fNumber ? `f/${meta.fNumber.toFixed(1)}` : null],
     [t.labels.shutter, meta.exposure ? fmtShutter(meta.exposure) : null],
     [t.labels.iso, meta.iso ? String(meta.iso) : null],
     [t.labels.focal, meta.focalLength ? `${meta.focalLength.toFixed(1)} mm` : null],
-    [t.labels.lens, meta.lens || null],
+    [t.labels.lens, [meta.lensMake, meta.lens].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" ") || null],
     [t.labels.software, meta.software || null],
   ] : [];
 
@@ -182,6 +184,12 @@ export default function LocationPage() {
                   <div><span>{t.altitude}</span><strong>{meta.altitude.toFixed(1)} {t.metres}</strong></div>
                 )}
               </div>
+              {(device || meta.takenAt) && (
+                <div className="statRow locStats">
+                  {device && <div><span>{t.labels.device}</span><strong>{device}</strong></div>}
+                  {meta.takenAt && <div><span>{t.labels.takenAt}</span><strong>{fmtTaken(meta.takenAt)}</strong></div>}
+                </div>
+              )}
               <div className="reportActions">
                 <a className="actionBtn primary" target="_blank" rel="noopener noreferrer"
                   href={`https://www.google.com/maps/search/?api=1&query=${meta.latitude},${meta.longitude}`}>
